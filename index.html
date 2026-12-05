@@ -2,164 +2,912 @@
 <html lang="ne">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>वडा सिफारिस प्रणाली - रोहिणी-१</title>
-    <style>
-        :root { --primary: #1e3799; --secondary: #27ae60; --bg-light: #f4f7f6; }
-        * { box-sizing: border-box; }
-        body { font-family: 'Arial', sans-serif; background-color: var(--bg-light); padding: 10px; margin: 0; }
-        .container { max-width: 950px; width: 100%; margin: auto; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; font-size: 20px; }
-        
-        /* Top Navigation Link Buttons */
-        .top-nav-links { 
-            display: flex; 
-            gap: 10px; 
-            margin-bottom: 20px; 
-            justify-content: center; 
-            flex-wrap: wrap; 
-        }
-        .top-nav-links a { 
-            flex: 1; 
-            min-width: 100px; 
-            text-align: center; 
-            text-decoration: none; 
-            background: var(--primary); 
-            color: white; 
-            padding: 10px; 
-            border-radius: 6px; 
-            font-size: 14px; 
-            font-weight: bold; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport Photo Studio Pro - Studio AI BG Remover</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
-        /* Services Grid Style */
-        .services-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
-            gap: 15px; 
-            margin-bottom: 20px; 
+    <!-- Studio-Grade Deep Learning AI Background Removal (ISNet/U2Net) -->
+    <script type="module">
+        import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm';
+        window.studioRemoveBackgroundAI = removeBackground;
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f1f5f9; }
+        .checkerboard {
+            background-color: #1e293b;
+            background-image: 
+                linear-gradient(45deg, #283548 25%, transparent 25%), 
+                linear-gradient(-45deg, #283548 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #283548 75%), 
+                linear-gradient(-45deg, transparent 75%, #283548 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
         }
-        .service-card { 
-            background: #ffffff; 
-            border: 1px solid #e0e0e0; 
-            border-radius: 8px; 
-            padding: 15px; 
-            text-align: center; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between;
+        @media print {
+            @page { margin: 0; size: auto; }
+            body * { visibility: hidden !important; }
+            #print-only-container, #print-only-container * { visibility: visible !important; }
+            #print-only-container {
+                display: block !important;
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                background: #ffffff !important;
+                z-index: 99999 !important;
+            }
+            #print-only-image {
+                max-width: 100% !important;
+                max-height: 100vh !important;
+                width: auto !important;
+                height: auto !important;
+                display: block !important;
+            }
         }
-        .service-icon-title { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
-        .service-desc { font-size: 13px; color: #7f8c8d; margin-bottom: 12px; }
-        
-        /* Link Button styled as green button */
-        .btn-open-link { 
-            background: var(--secondary); 
-            color: white; 
-            border: none; 
-            padding: 10px; 
-            border-radius: 6px; 
-            font-size: 15px; 
-            font-weight: bold; 
-            text-decoration: none; 
-            display: block;
-            width: 100%;
-            transition: 0.2s;
-        }
-        .btn-open-link:hover { opacity: 0.9; }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<div class="container">
-    <!-- Top Navigation Links -->
-    <div class="top-nav-links">
-        <a href="index.html">गृह पृष्ठ<br><span style="font-size:11px; font-weight:normal;">(Services)</span></a>
-        <a href="trace.html">स्थिति<br><span style="font-size:11px; font-weight:normal;">(Trace)</span></a>
-        <a href="admin.html">Admin<br><span style="font-size:11px; font-weight:normal;">Login</span></a>
+    <!-- PRINT CONTAINER -->
+    <div id="print-only-container" class="hidden">
+        <img id="print-only-image" src="" alt="Printable Passport Sheet">
     </div>
 
-    <h2>वडा सिफारिस प्रणाली (रोहिणी-१)</h2>
-    <p style="text-align:center; color:#555; margin-bottom:15px; font-weight:bold;">सिफारिस वा सेवा छान्नुहोस्:</p>
-    
-    <div class="services-grid">
-        <!-- पासपोर्ट साइज फोटो (New Added) -->
-        <div class="service-card" style="border: 2px dashed #27ae60; background: #f9fff9;">
-            <div>
-                <div class="service-icon-title">📷 पासपोर्ट साइज फोटो प्रिन्ट</div>
-                <div class="service-desc">घरबाटै फोटो अपलोड गरी प्रिन्ट गर्नुहोस्</div>
+    <div id="app-shell" class="flex-1 flex flex-col">
+        <!-- Local file:// Warning Banner -->
+        <div id="local-file-banner" class="hidden bg-rose-500/20 border-b border-rose-500/40 px-4 py-2.5 text-rose-200 text-xs">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <span>⚠️ <strong>महत्त्वपूर्ण:</strong> Studio AI Background Remover र QR Scan चल्नको लागि यो फाइललाई <strong>GitHub Pages, Netlify, वा VS Code Live Server</strong> बाट खोल्नुहोस् (<code>file://</code> मा ब्राउजरले AI मोडेल ब्लक गर्छ)।</span>
+                <button onclick="switchMode('sender')" class="bg-rose-500 text-white font-bold px-3 py-1 rounded-lg text-xs cursor-pointer">Mobile UI हेर्नुहोस्</button>
             </div>
-            <a href="passport.html" class="btn-open-link">सेवा लिनुहोस्</a>
         </div>
 
-        <!-- जन्म दर्ता -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">👶 जन्म दर्ता</div>
-                <div class="service-desc">जन्म दर्ताका लागि निवेदन फारम</div>
-            </div>
-            <a href="address.html?form=birth" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        <!-- 1. PC STUDIO MODE -->
+        <div id="pc-studio-view" class="flex-1 flex flex-col">
+            <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3 sticky top-0 z-30">
+                <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center font-bold text-white shadow-lg">✨</div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-bold text-white">Passport Photo Studio <span class="text-blue-400">AI Ultra</span></h1>
+                            <p class="text-xs text-slate-400">Studio-Grade AI BG Remover • Mobile-to-PC • 300 DPI Print</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="loadSamplePortrait()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">Sample Photo</button>
+                        <button onclick="switchMode('sender')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">Mobile Sender UI</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 max-w-[1440px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- COLUMN 1: QR & Upload -->
+                <section class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold uppercase text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full">Step 1: Input</span>
+                            <span id="peer-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting...
+                            </span>
+                        </div>
+                        <h2 class="text-base font-bold text-white mt-2">Mobile Connect / फोटो पठाउनुहोस्</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">मोबाइलले QR स्क्यान गर्नुहोस् वा PC बाट अपलोड गर्नुहोस्।</p>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col items-center text-center">
+                        <div class="bg-white p-3 rounded-xl shadow-md">
+                            <div id="qrcode-container" class="w-[156px] h-[156px] flex items-center justify-center"></div>
+                        </div>
+                        <div class="mt-3 w-full flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+                            <span class="text-xs text-slate-400">Room ID:</span>
+                            <span id="room-id-text" class="font-mono font-bold text-sm text-blue-400 tracking-widest">------</span>
+                            <button onclick="copySenderLink()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-lg cursor-pointer">Copy Link</button>
+                        </div>
+                    </div>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-slate-800"></div>
+                        <span class="flex-shrink mx-3 text-[11px] text-slate-500 font-semibold">OR / अथवा</span>
+                        <div class="flex-grow border-t border-slate-800"></div>
+                    </div>
+
+                    <label class="w-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg cursor-pointer transition text-center">
+                        <span class="text-sm">📁 Upload Photo from PC</span>
+                        <span class="text-[11px] text-blue-100 font-normal">कम्प्युटरबाट सिधै फोटो छान्नुहोस्</span>
+                        <input type="file" accept="image/*" onchange="handlePcFileUpload(event)" class="hidden">
+                    </label>
+                </section>
+
+                <!-- COLUMN 2: Cropper & Studio AI Background -->
+                <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full">Step 2: Crop & Studio AI</span>
+                            <h2 class="text-base font-bold text-white mt-1.5">Passport Studio (35×45 mm)</h2>
+                        </div>
+                        <button id="guide-toggle-btn" onclick="toggleFaceGuide()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer">Guide: ON</button>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                        <div class="relative rounded-xl overflow-hidden border-2 border-blue-500 shadow-2xl checkerboard">
+                            <canvas id="crop-canvas" width="350" height="450" class="w-[245px] h-[315px] block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-2">फोटो तानेर मिलाउनुहोस् • Zoom गर्न स्क्रोल वा स्लाइडर चलाउनुहोस्</p>
+                    </div>
+
+                    <!-- Studio AI Background Removal Controls -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <button id="ai-remove-btn" onclick="removeBackgroundStudioAI()" class="flex-1 bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:opacity-95 disabled:opacity-50 text-white font-semibold text-xs py-3 px-3 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                                <span id="ai-btn-label">✨ Remove BG (Studio AI) / सफा कटिङ</span>
+                            </button>
+                            <button id="restore-bg-btn" onclick="restoreOriginalBg()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium py-3 px-3 rounded-xl cursor-pointer">Restore</button>
+                        </div>
+
+                        <!-- Progress Indicator for AI Download/Processing -->
+                        <div id="ai-progress-wrap" class="hidden space-y-1">
+                            <div class="flex justify-between text-[11px] text-purple-300">
+                                <span id="ai-progress-status">AI मोडेल लोड हुँदैछ...</span>
+                                <span id="ai-progress-percent">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                                <div id="ai-progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-1.5 rounded-full transition-all duration-200" style="width: 10%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-semibold text-slate-300">Background Color / पछाडिको रङ:</span>
+                                <span id="active-bg-label" class="text-[11px] font-medium text-blue-400">Studio Blue</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button onclick="selectBgColor('#1d63b8', 'Studio Blue')" class="w-7 h-7 rounded-full border-2 border-white shadow cursor-pointer" style="background-color: #1d63b8;"></button>
+                                <button onclick="selectBgColor('#ffffff', 'Pure White')" class="w-7 h-7 rounded-full border-2 border-slate-400 shadow cursor-pointer" style="background-color: #ffffff;"></button>
+                                <button onclick="selectBgColor('#38bdf8', 'Sky Blue')" class="w-7 h-7 rounded-full border-2 border-white/50 shadow cursor-pointer" style="background-color: #38bdf8;"></button>
+                                <button onclick="selectBgColor('#dc2626', 'Passport Red')" class="w-7 h-7 rounded-full border-2 border-white/50 shadow cursor-pointer" style="background-color: #dc2626;"></button>
+                                <button onclick="selectBgColor('#e2e8f0', 'Light Grey')" class="w-7 h-7 rounded-full border-2 border-white/50 shadow cursor-pointer" style="background-color: #e2e8f0;"></button>
+                                <label class="w-7 h-7 rounded-full border-2 border-dashed border-slate-400 flex items-center justify-center cursor-pointer relative overflow-hidden bg-gradient-to-tr from-rose-500 via-amber-400 to-emerald-400">
+                                    <input type="color" value="#1d63b8" oninput="selectBgColor(this.value, 'Custom Color')" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                                    <span class="text-[10px] font-bold text-slate-950 pointer-events-none">+</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="space-y-2.5 pt-1">
+                        <div class="grid grid-cols-12 items-center gap-2">
+                            <label class="col-span-3 text-xs text-slate-300">Zoom</label>
+                            <input id="zoom-slider" type="range" min="0.2" max="3" step="0.01" value="1" oninput="onZoomSliderChange(this.value)" class="col-span-7 accent-blue-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                            <span id="zoom-text" class="col-span-2 text-right text-xs font-mono text-slate-400">100%</span>
+                        </div>
+                        <div class="grid grid-cols-12 items-center gap-2">
+                            <label class="col-span-3 text-xs text-slate-300">Brightness</label>
+                            <input id="brightness-slider" type="range" min="60" max="150" value="103" oninput="onToneSliderChange()" class="col-span-7 accent-amber-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                            <span id="brightness-text" class="col-span-2 text-right text-xs font-mono text-slate-400">103%</span>
+                        </div>
+                        <div class="grid grid-cols-12 items-center gap-2">
+                            <label class="col-span-3 text-xs text-slate-300">Contrast</label>
+                            <input id="contrast-slider" type="range" min="60" max="150" value="103" oninput="onToneSliderChange()" class="col-span-7 accent-purple-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                            <span id="contrast-text" class="col-span-2 text-right text-xs font-mono text-slate-400">103%</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+                            <button id="auto-glow-btn" onclick="toggleStudioAutoGlow()" class="bg-amber-500/15 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">✨ Studio Auto-Glow</button>
+                            <button onclick="resetToneAndCrop()" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">Reset All</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COLUMN 3: Print Sheet -->
+                <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">Step 3: Print Sheet</span>
+                            <h2 class="text-base font-bold text-white mt-1.5">Paper Layout & Instant Print</h2>
+                        </div>
+                        <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl cursor-pointer">
+                            <input id="cut-border-checkbox" type="checkbox" checked onchange="renderPrintSheet()" class="accent-blue-500 w-4 h-4 rounded">
+                            <span>Cut Lines (1px)</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Paper Size & Grid</label>
+                            <select id="paper-preset-select" onchange="onPaperPresetChange()" class="w-full bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm rounded-xl px-3 py-2.5">
+                                <option value="4x6_8" selected>4×6 inch (8 Photos - 2×4)</option>
+                                <option value="4x6_6">4×6 inch (6 Photos - 2×3)</option>
+                                <option value="a4_30">A4 Paper (30 Photos - 5×6)</option>
+                                <option value="a4_36">A4 Paper (36 Photos - 6×6)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Number of Copies</label>
+                            <select id="copy-count-select" onchange="renderPrintSheet()" class="w-full bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm rounded-xl px-3 py-2.5">
+                                <option value="2">2 Copies</option>
+                                <option value="4">4 Copies</option>
+                                <option value="6">6 Copies</option>
+                                <option value="8" selected>8 Copies</option>
+                                <option value="12">12 Copies</option>
+                                <option value="18">18 Copies</option>
+                                <option value="24">24 Copies</option>
+                                <option value="30">30 Copies</option>
+                                <option value="36">36 Copies</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[320px]">
+                        <div class="bg-white p-1.5 rounded shadow-2xl max-w-full flex items-center justify-center">
+                            <img id="sheet-preview-img" src="" alt="Print Sheet Live Preview" class="max-h-[330px] w-auto object-contain block">
+                        </div>
+                        <p id="sheet-info-caption" class="text-[11px] text-slate-400 mt-2.5 font-mono">4×6 inch • 300 DPI (1800×1200 px) • 8 Photos</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+                        <button onclick="triggerPrintNow()" class="sm:col-span-7 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                            🖨️ PRINT NOW (Ctrl+P)
+                        </button>
+                        <button onclick="downloadPrintSheetJpg()" class="sm:col-span-5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-xs sm:text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                            ⬇️ Download JPG
+                        </button>
+                    </div>
+                </section>
+            </main>
         </div>
 
-        <!-- विवाह दर्ता -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">💍 विवाह दर्ता</div>
-                <div class="service-desc">विवाह दर्ताका लागि निवेदन फारम</div>
-            </div>
-            <a href="address.html?form=marriage" class="btn-open-link">निवेदन खोल्नुहोस्</a>
-        </div>
+        <!-- 2. MOBILE SENDER MODE -->
+        <div id="mobile-sender-view" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto p-4 justify-between">
+            <div class="space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <h1 class="text-base font-bold text-white">Mobile Photo Sender</h1>
+                        <p class="text-xs text-slate-400">मोबाइलबाट फोटो खिचेर PC मा पठाउनुहोस्</p>
+                    </div>
+                    <button onclick="switchMode('studio')" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700">PC View</button>
+                </div>
 
-        <!-- मृत्यु दर्ता -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">🕊️ मृत्यु दर्ता</div>
-                <div class="service-desc">मृत्यु दर्ताका लागि निवेदन फारम</div>
-            </div>
-            <a href="address.html?form=death" class="btn-open-link">निवेदन खोल्नुहोस्</a>
-        </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] uppercase text-slate-400 font-semibold">Target PC Room</p>
+                        <p id="mobile-target-id" class="font-mono font-bold text-base text-blue-400">------</p>
+                    </div>
+                    <span id="mobile-conn-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting...
+                    </span>
+                </div>
 
-        <!-- बसाइँसराइ -->
-        <div class="service-card">
-            <div>
-                <div class="service-card">
-                    <div class="service-icon-title">🏠 बसाइँसराइ</div>
-                    <div class="service-desc">बसाइँसराइ सिफारिस फारम</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="bg-blue-600 text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 shadow-lg cursor-pointer">
+                        <span class="text-2xl">📸</span>
+                        <span class="text-sm font-bold">Take Photo</span>
+                        <span class="text-[11px] text-blue-100">क्यामेरा खोल्नुहोस्</span>
+                        <input type="file" accept="image/*" capture="environment" onchange="handleMobileImagePicked(event)" class="hidden">
+                    </label>
+
+                    <label class="bg-slate-900 border border-slate-700 text-white rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer">
+                        <span class="text-2xl">🖼️</span>
+                        <span class="text-sm font-bold">Gallery</span>
+                        <span class="text-[11px] text-slate-400">ग्यालरीबाट छान्नुहोस्</span>
+                        <input type="file" accept="image/*" onchange="handleMobileImagePicked(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[240px]">
+                    <img id="mobile-preview-img" src="" alt="Selected Preview" class="hidden max-h-[260px] w-auto rounded-xl shadow-lg object-contain">
+                    <div id="mobile-empty-placeholder" class="text-center text-slate-500 space-y-1 py-8">
+                        <p class="text-sm font-medium text-slate-400">कुनै फोटो छानिएको छैन</p>
+                        <p class="text-xs">माथि "Take Photo" वा "Gallery" थिच्नुहोस्</p>
+                    </div>
+                </div>
+
+                <div id="mobile-send-status" class="hidden bg-emerald-500/15 border border-emerald-500/30 rounded-2xl p-4 text-center">
+                    <p class="text-sm font-bold text-emerald-300">✓ फोटो कम्प्युटरमा पुग्यो!</p>
                 </div>
             </div>
-            <a href="address.html?form=migration" class="btn-open-link">निवेदन खोल्नुहोस्</a>
-        </div>
 
-        <!-- नागरिकता सिफारिस -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">📄 नागरिकता सिफारिस</div>
-                <div class="service-desc">नागरिकता सिफारिस निवेदन</div>
+            <div class="pt-4 pb-2">
+                <button id="mobile-send-btn" onclick="sendPhotoToPc()" disabled class="w-full bg-emerald-600 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-base py-4 px-6 rounded-2xl shadow-xl">
+                    <span id="mobile-send-btn-text">Send to PC / कम्प्युटरमा पठाउनुहोस्</span>
+                </button>
             </div>
-            <a href="address.html?form=citizenship" class="btn-open-link">निवेदन खोल्नुहोस्</a>
-        </div>
-
-        <!-- चारकिल्ला प्रमाण -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">🗺️ चारकिल्ला प्रमाण</div>
-                <div class="service-desc">चारकिल्ला प्रमाणित फारम</div>
-            </div>
-            <a href="address.html?form=charkilla" class="btn-open-link">निवेदन खोल्नुहोस्</a>
-        </div>
-
-        <!-- नाता प्रमाणित -->
-        <div class="service-card">
-            <div>
-                <div class="service-icon-title">👥 नाता प्रमाणित</div>
-                <div class="service-desc">नाता प्रमाणित सिफारिस फारम</div>
-            </div>
-            <a href="address.html?form=nata" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
     </div>
-</div>
 
+    <!-- Toast Box -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div id="toast-text" class="bg-slate-800 text-white border border-slate-700 px-4 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm font-medium">Ready</div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialMode = urlParams.get('mode');
+        const queryPeerId = urlParams.get('id');
+
+        let pcPeer = null;
+        let mobilePeer = null;
+        let activeConnection = null;
+        let pcRoomId = '';
+        let mobilePreparedDataUrl = null;
+
+        let originalImageObj = null;
+        let originalDataUrl = null;
+        let cutoutImageObj = null; // Stores high-precision transparent PNG from Studio AI
+        let isBgRemoved = false;
+        let activeBgColor = '#1d63b8';
+        let showFaceGuide = true;
+        let autoGlowEnabled = false;
+
+        const CROP_W = 350;
+        const CROP_H = 450;
+        let crop = { x: 0, y: 0, scale: 1, dragging: false, lastX: 0, lastY: 0, brightness: 103, contrast: 103 };
+
+        const PEER_CONFIG = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.location.protocol === 'file:') {
+                document.getElementById('local-file-banner').classList.remove('hidden');
+            }
+            setupCanvasInteractions();
+            loadSamplePortrait();
+
+            if (initialMode === 'sender' && queryPeerId) {
+                switchMode('sender', queryPeerId);
+            } else {
+                initPcStudioReceiver();
+            }
+        });
+
+        function switchMode(mode, targetId = null) {
+            const pcView = document.getElementById('pc-studio-view');
+            const mobileView = document.getElementById('mobile-sender-view');
+
+            if (mode === 'sender') {
+                pcView.classList.add('hidden');
+                mobileView.classList.remove('hidden');
+                const room = targetId || pcRoomId || 'DEMO01';
+                initMobileSender(room);
+            } else {
+                mobileView.classList.add('hidden');
+                pcView.classList.remove('hidden');
+                if (!pcPeer) initPcStudioReceiver();
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3500);
+        }
+
+        function generateSixDigitId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for (let i = 0; i < 6; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+            return res;
+        }
+
+        function getSenderShareUrl(roomId) {
+            const baseUrl = window.location.href.split('?')[0];
+            return `${baseUrl}?mode=sender&id=${encodeURIComponent(roomId)}`;
+        }
+
+        function initPcStudioReceiver() {
+            pcRoomId = generateSixDigitId();
+            document.getElementById('room-id-text').textContent = pcRoomId;
+
+            const qrWrap = document.getElementById('qrcode-container');
+            qrWrap.innerHTML = '';
+            try {
+                new QRCode(qrWrap, {
+                    text: getSenderShareUrl(pcRoomId),
+                    width: 156,
+                    height: 156,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (err) {
+                qrWrap.innerHTML = '<p class="text-xs text-slate-800 p-2">QR unavailable</p>';
+            }
+
+            const statusBadge = document.getElementById('peer-status-badge');
+            try {
+                if (typeof Peer === 'undefined') throw new Error('PeerJS missing');
+                pcPeer = new Peer('ppstudio-' + pcRoomId, PEER_CONFIG);
+
+                pcPeer.on('open', () => {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
+                    statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Ready for Scan';
+                });
+
+                pcPeer.on('connection', (conn) => {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300';
+                    statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span> Mobile Connected';
+                    showToast('मोबाइल कनेक्ट भयो!');
+
+                    let chunkBuffer = [];
+                    conn.on('data', (payload) => {
+                        if (payload && payload.type === 'chunk') {
+                            statusBadge.innerHTML = 'Receiving Photo...';
+                            chunkBuffer[payload.index] = payload.data;
+                        } else if (payload && payload.type === 'complete') {
+                            const fullDataUrl = chunkBuffer.join('');
+                            chunkBuffer = [];
+                            statusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+                            statusBadge.innerHTML = 'Photo Received ✓';
+                            loadPhotoFromDataUrl(fullDataUrl);
+                            showToast('मोबाइलबाट नयाँ फोटो प्राप्त भयो!');
+                            conn.send({ type: 'ack' });
+                        }
+                    });
+                });
+
+                pcPeer.on('error', () => {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400';
+                    statusBadge.innerHTML = 'Local Upload Mode';
+                });
+            } catch (e) {
+                statusBadge.innerHTML = 'Local Upload Mode';
+            }
+        }
+
+        function copySenderLink() {
+            navigator.clipboard?.writeText(getSenderShareUrl(pcRoomId));
+            showToast('Mobile Sender Link कपी भयो!');
+        }
+
+        function initMobileSender(roomId) {
+            document.getElementById('mobile-target-id').textContent = roomId;
+            const badge = document.getElementById('mobile-conn-badge');
+
+            try {
+                if (typeof Peer === 'undefined') throw new Error('PeerJS missing');
+                if (mobilePeer) mobilePeer.destroy();
+
+                mobilePeer = new Peer(PEER_CONFIG);
+                mobilePeer.on('open', () => {
+                    activeConnection = mobilePeer.connect('ppstudio-' + roomId, { reliable: true });
+
+                    activeConnection.on('open', () => {
+                        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300';
+                        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Connected to PC ✓';
+                        if (mobilePreparedDataUrl) document.getElementById('mobile-send-btn').disabled = false;
+                    });
+
+                    activeConnection.on('data', (msg) => {
+                        if (msg && msg.type === 'ack') {
+                            document.getElementById('mobile-send-status').classList.remove('hidden');
+                            document.getElementById('mobile-send-btn').disabled = false;
+                            document.getElementById('mobile-send-btn-text').textContent = 'अर्को फोटो पठाउनुहोस्';
+                        }
+                    });
+
+                    activeConnection.on('error', () => {
+                        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-500/20 text-rose-300';
+                        badge.innerHTML = 'PC भेटिएन (Refresh गर्नुहोस्)';
+                    });
+                });
+            } catch (err) {
+                badge.innerHTML = 'Offline Mode';
+            }
+        }
+
+        function handleMobileImagePicked(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('mobile-send-status').classList.add('hidden');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxSide = 1400;
+                    let w = img.width, h = img.height;
+                    if (w > maxSide || h > maxSide) {
+                        if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                        else { w = Math.round((w * maxSide) / h); h = maxSide; }
+                    }
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = w; offCanvas.height = h;
+                    offCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+                    mobilePreparedDataUrl = offCanvas.toDataURL('image/jpeg', 0.92);
+                    const prevImg = document.getElementById('mobile-preview-img');
+                    prevImg.src = mobilePreparedDataUrl;
+                    prevImg.classList.remove('hidden');
+                    document.getElementById('mobile-empty-placeholder').classList.add('hidden');
+                    document.getElementById('mobile-send-btn').disabled = false;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function sendPhotoToPc() {
+            if (!mobilePreparedDataUrl) return;
+
+            if (!activeConnection || !activeConnection.open) {
+                if (pcRoomId) {
+                    loadPhotoFromDataUrl(mobilePreparedDataUrl);
+                    document.getElementById('mobile-send-status').classList.remove('hidden');
+                    showToast('फोटो PC Studio मा लोड भयो!');
+                    return;
+                }
+                showToast('PC सँग कनेक्ट हुँदैछ, एकछिन पर्खनुहोस्...');
+                return;
+            }
+
+            const btn = document.getElementById('mobile-send-btn');
+            const btnText = document.getElementById('mobile-send-btn-text');
+            btn.disabled = true;
+            btnText.textContent = 'पठाउँदैछ...';
+
+            const chunkSize = 24576;
+            const totalChunks = Math.ceil(mobilePreparedDataUrl.length / chunkSize);
+            for (let i = 0; i < totalChunks; i++) {
+                activeConnection.send({
+                    type: 'chunk',
+                    index: i,
+                    data: mobilePreparedDataUrl.slice(i * chunkSize, (i + 1) * chunkSize)
+                });
+            }
+            activeConnection.send({ type: 'complete', total: totalChunks });
+        }
+
+        function handlePcFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => loadPhotoFromDataUrl(e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        function loadPhotoFromDataUrl(dataUrl) {
+            originalDataUrl = dataUrl;
+            const img = new Image();
+            img.onload = () => {
+                originalImageObj = img;
+                cutoutImageObj = null;
+                isBgRemoved = false;
+                document.getElementById('restore-bg-btn').classList.add('hidden');
+
+                const fitScale = Math.max(CROP_W / img.width, CROP_H / img.height);
+                crop.scale = fitScale;
+                crop.x = (CROP_W - img.width * fitScale) / 2;
+                crop.y = (CROP_H - img.height * fitScale) / 2;
+
+                const slider = document.getElementById('zoom-slider');
+                slider.min = (fitScale * 0.4).toFixed(2);
+                slider.max = (fitScale * 3.0).toFixed(2);
+                slider.value = fitScale.toFixed(2);
+                document.getElementById('zoom-text').textContent = '100%';
+
+                renderAllCanvases();
+            };
+            img.src = dataUrl;
+        }
+
+        function loadSamplePortrait() {
+            const c = document.createElement('canvas');
+            c.width = 500; c.height = 640;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.ellipse(250, 620, 195, 155, 0, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(195, 470); ctx.lineTo(250, 555); ctx.lineTo(305, 470); ctx.fill();
+            ctx.fillStyle = '#dfa67b'; ctx.fillRect(218, 390, 64, 90);
+            ctx.fillStyle = '#ebb891';
+            ctx.beginPath(); ctx.ellipse(250, 290, 92, 120, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(215, 275, 8, 0, Math.PI * 2); ctx.arc(285, 275, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.ellipse(250, 215, 98, 68, 0, Math.PI, 0); ctx.fill();
+
+            const url = c.toDataURL('image/png');
+            originalDataUrl = url;
+            const sampleImg = new Image();
+            sampleImg.onload = () => {
+                originalImageObj = sampleImg;
+                cutoutImageObj = sampleImg;
+                isBgRemoved = true;
+                document.getElementById('restore-bg-btn').classList.remove('hidden');
+                crop.scale = CROP_W / sampleImg.width;
+                crop.x = 0; crop.y = 0;
+                renderAllCanvases();
+            };
+            sampleImg.src = url;
+        }
+
+        // ===================================================================
+        // STUDIO-GRADE DEEP LEARNING AI BACKGROUND REMOVAL (GEMINI QUALITY)
+        // ===================================================================
+        async function removeBackgroundStudioAI() {
+            if (!originalDataUrl) return showToast('पहिले फोटो अपलोड गर्नुहोस्!');
+
+            if (typeof window.studioRemoveBackgroundAI !== 'function') {
+                return showToast('Studio AI लोड हुन Live Server वा GitHub Pages बाट खोल्नुहोस्।');
+            }
+
+            const btn = document.getElementById('ai-remove-btn');
+            const label = document.getElementById('ai-btn-label');
+            const progWrap = document.getElementById('ai-progress-wrap');
+            const progStatus = document.getElementById('ai-progress-status');
+            const progPercent = document.getElementById('ai-progress-percent');
+            const progBar = document.getElementById('ai-progress-bar');
+
+            btn.disabled = true;
+            label.textContent = '⏳ Studio AI ले कटिङ गर्दैछ...';
+            progWrap.classList.remove('hidden');
+            progBar.style.width = '15%';
+
+            try {
+                const config = {
+                    model: 'isnet_fp16', // High-precision ISNet model for clean hair & edges
+                    output: {
+                        format: 'image/png',
+                        quality: 1.0
+                    },
+                    progress: (key, current, total) => {
+                        if (total > 0) {
+                            const pct = Math.min(99, Math.round((current / total) * 100));
+                            progBar.style.width = pct + '%';
+                            progPercent.textContent = pct + '%';
+                            progStatus.textContent = key.includes('fetch')
+                                ? 'AI मोडेल डाउनलोड हुँदैछ (पहिलो पटक मात्र)...'
+                                : 'कपाल र किनारा सफा गर्दैछ...';
+                        }
+                    }
+                };
+
+                const resultBlob = await window.studioRemoveBackgroundAI(originalDataUrl, config);
+                const transparentUrl = URL.createObjectURL(resultBlob);
+
+                const cleanImg = new Image();
+                cleanImg.onload = () => {
+                    cutoutImageObj = cleanImg;
+                    isBgRemoved = true;
+                    document.getElementById('restore-bg-btn').classList.remove('hidden');
+                    renderAllCanvases();
+                    showToast('✨ Gemini जस्तै सफासँग ब्याकग्राउन्ड हट्यो!');
+
+                    btn.disabled = false;
+                    label.textContent = '✨ Remove BG (Studio AI) / सफा कटिङ';
+                    progWrap.classList.add('hidden');
+                };
+                cleanImg.src = transparentUrl;
+
+            } catch (err) {
+                console.error('Studio AI Error:', err);
+                btn.disabled = false;
+                label.textContent = '✨ Remove BG (Studio AI) / सफा कटिङ';
+                progWrap.classList.add('hidden');
+                showToast('ब्याकग्राउन्ड हटाउन समस्या आयो (इन्टरनेट जाँच गर्नुहोस्)।');
+            }
+        }
+
+        function restoreOriginalBg() {
+            isBgRemoved = false;
+            document.getElementById('restore-bg-btn').classList.add('hidden');
+            renderAllCanvases();
+        }
+
+        function selectBgColor(hex, name) {
+            activeBgColor = hex;
+            document.getElementById('active-bg-label').textContent = name;
+            if (!isBgRemoved && originalImageObj) {
+                showToast('रङ देखिन पहिले "Remove BG (Studio AI)" थिच्नुहोस्!');
+            }
+            renderAllCanvases();
+        }
+
+        function setupCanvasInteractions() {
+            const canvas = document.getElementById('crop-canvas');
+            canvas.addEventListener('mousedown', (e) => { crop.dragging = true; crop.lastX = e.clientX; crop.lastY = e.clientY; });
+            window.addEventListener('mousemove', (e) => {
+                if (!crop.dragging) return;
+                crop.x += (e.clientX - crop.lastX) * (CROP_W / canvas.clientWidth);
+                crop.y += (e.clientY - crop.lastY) * (CROP_H / canvas.clientHeight);
+                crop.lastX = e.clientX; crop.lastY = e.clientY;
+                renderAllCanvases();
+            });
+            window.addEventListener('mouseup', () => crop.dragging = false);
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) { crop.dragging = true; crop.lastX = e.touches[0].clientX; crop.lastY = e.touches[0].clientY; }
+            }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => {
+                if (!crop.dragging || e.touches.length !== 1) return;
+                e.preventDefault();
+                crop.x += (e.touches[0].clientX - crop.lastX) * (CROP_W / canvas.clientWidth);
+                crop.y += (e.touches[0].clientY - crop.lastY) * (CROP_H / canvas.clientHeight);
+                crop.lastX = e.touches[0].clientX; crop.lastY = e.touches[0].clientY;
+                renderAllCanvases();
+            }, { passive: false });
+            canvas.addEventListener('touchend', () => crop.dragging = false);
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const slider = document.getElementById('zoom-slider');
+                const step = (parseFloat(slider.max) - parseFloat(slider.min)) * 0.04;
+                const next = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), parseFloat(slider.value) + (e.deltaY < 0 ? step : -step)));
+                slider.value = next.toFixed(2);
+                onZoomSliderChange(next);
+            }, { passive: false });
+        }
+
+        function onZoomSliderChange(val) {
+            if (!originalImageObj) return;
+            const newScale = parseFloat(val);
+            const oldScale = crop.scale;
+            crop.x = (CROP_W / 2) - ((CROP_W / 2) - crop.x) * (newScale / oldScale);
+            crop.y = (CROP_H / 2) - ((CROP_H / 2) - crop.y) * (newScale / oldScale);
+            crop.scale = newScale;
+            const baseFit = Math.max(CROP_W / originalImageObj.width, CROP_H / originalImageObj.height);
+            document.getElementById('zoom-text').textContent = Math.round((newScale / baseFit) * 100) + '%';
+            renderAllCanvases();
+        }
+
+        function onToneSliderChange() {
+            crop.brightness = document.getElementById('brightness-slider').value;
+            crop.contrast = document.getElementById('contrast-slider').value;
+            document.getElementById('brightness-text').textContent = crop.brightness + '%';
+            document.getElementById('contrast-text').textContent = crop.contrast + '%';
+            renderAllCanvases();
+        }
+
+        function toggleStudioAutoGlow() {
+            autoGlowEnabled = !autoGlowEnabled;
+            document.getElementById('brightness-slider').value = autoGlowEnabled ? 112 : 100;
+            document.getElementById('contrast-slider').value = autoGlowEnabled ? 107 : 100;
+            onToneSliderChange();
+        }
+
+        function resetToneAndCrop() {
+            autoGlowEnabled = false;
+            document.getElementById('brightness-slider').value = 100;
+            document.getElementById('contrast-slider').value = 100;
+            crop.brightness = 100; crop.contrast = 100;
+            if (originalImageObj) {
+                const fitScale = Math.max(CROP_W / originalImageObj.width, CROP_H / originalImageObj.height);
+                crop.scale = fitScale;
+                crop.x = (CROP_W - originalImageObj.width * fitScale) / 2;
+                crop.y = (CROP_H - originalImageObj.height * fitScale) / 2;
+                document.getElementById('zoom-slider').value = fitScale.toFixed(2);
+            }
+            onToneSliderChange();
+        }
+
+        function toggleFaceGuide() {
+            showFaceGuide = !showFaceGuide;
+            document.getElementById('guide-toggle-btn').textContent = showFaceGuide ? 'Guide: ON' : 'Guide: OFF';
+            renderCropViewportOnly();
+        }
+
+        function buildFinalPassportCanvas(targetW = 413, targetH = 531) {
+            const out = document.createElement('canvas');
+            out.width = targetW; out.height = targetH;
+            const ctx = out.getContext('2d');
+
+            ctx.fillStyle = activeBgColor || '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+
+            const source = (isBgRemoved && cutoutImageObj) ? cutoutImageObj : originalImageObj;
+            if (source) {
+                const ratio = targetW / CROP_W;
+                ctx.filter = `brightness(${crop.brightness}%) contrast(${crop.contrast}%)`;
+                ctx.drawImage(source, crop.x * ratio, crop.y * ratio, source.width * crop.scale * ratio, source.height * crop.scale * ratio);
+                ctx.filter = 'none';
+            }
+            return out;
+        }
+
+        function renderCropViewportOnly() {
+            const canvas = document.getElementById('crop-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, CROP_W, CROP_H);
+            ctx.drawImage(buildFinalPassportCanvas(CROP_W, CROP_H), 0, 0);
+
+            if (showFaceGuide) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath(); ctx.ellipse(CROP_W / 2, CROP_H * 0.43, CROP_W * 0.25, CROP_H * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(CROP_W / 2, CROP_H * 0.98, CROP_W * 0.44, CROP_H * 0.22, 0, Math.PI, 0); ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        const PAPER_PRESETS = {
+            '4x6_8': { label: '4×6 inch', width: 1800, height: 1200, cols: 4, rows: 2, defaultCopies: 8 },
+            '4x6_6': { label: '4×6 inch', width: 1800, height: 1200, cols: 3, rows: 2, defaultCopies: 6 },
+            'a4_30': { label: 'A4 Paper', width: 2480, height: 3508, cols: 5, rows: 6, defaultCopies: 30 },
+            'a4_36': { label: 'A4 Paper', width: 2480, height: 3508, cols: 6, rows: 6, defaultCopies: 36 }
+        };
+
+        function onPaperPresetChange() {
+            const preset = PAPER_PRESETS[document.getElementById('paper-preset-select').value];
+            if (preset) document.getElementById('copy-count-select').value = String(preset.defaultCopies);
+            renderPrintSheet();
+        }
+
+        function renderAllCanvases() {
+            renderCropViewportOnly();
+            renderPrintSheet();
+        }
+
+        function renderPrintSheet() {
+            const preset = PAPER_PRESETS[document.getElementById('paper-preset-select').value] || PAPER_PRESETS['4x6_8'];
+            const requestedCopies = Math.min(preset.cols * preset.rows, parseInt(document.getElementById('copy-count-select').value, 10) || preset.defaultCopies);
+            const drawCutBorders = document.getElementById('cut-border-checkbox').checked;
+
+            const photoW = 413, photoH = 531, gap = 24;
+            const singlePhoto = buildFinalPassportCanvas(photoW, photoH);
+
+            const sheetCanvas = document.createElement('canvas');
+            sheetCanvas.width = preset.width; sheetCanvas.height = preset.height;
+            const sCtx = sheetCanvas.getContext('2d');
+
+            sCtx.fillStyle = '#ffffff';
+            sCtx.fillRect(0, 0, preset.width, preset.height);
+
+            const startX = Math.max(20, Math.floor((preset.width - (preset.cols * photoW + (preset.cols - 1) * gap)) / 2));
+            const startY = Math.max(20, Math.floor((preset.height - (preset.rows * photoH + (preset.rows - 1) * gap)) / 2));
+
+            let drawn = 0;
+            for (let r = 0; r < preset.rows; r++) {
+                for (let c = 0; c < preset.cols; c++) {
+                    if (drawn >= requestedCopies) break;
+                    const x = startX + c * (photoW + gap);
+                    const y = startY + r * (photoH + gap);
+                    sCtx.drawImage(singlePhoto, x, y, photoW, photoH);
+                    if (drawCutBorders) {
+                        sCtx.strokeStyle = '#94a3b8';
+                        sCtx.lineWidth = 2;
+                        sCtx.strokeRect(x, y, photoW, photoH);
+                    }
+                    drawn++;
+                }
+            }
+
+            const sheetDataUrl = sheetCanvas.toDataURL('image/jpeg', 0.96);
+            document.getElementById('sheet-preview-img').src = sheetDataUrl;
+            document.getElementById('print-only-image').src = sheetDataUrl;
+            document.getElementById('sheet-info-caption').textContent = `${preset.label} • 300 DPI (${preset.width}×${preset.height} px) • ${drawn} Photos`;
+        }
+
+        function triggerPrintNow() {
+            renderPrintSheet();
+            setTimeout(() => window.print(), 150);
+        }
+
+        function downloadPrintSheetJpg() {
+            renderPrintSheet();
+            const link = document.createElement('a');
+            link.href = document.getElementById('print-only-image').src;
+            link.download = `Passport_Sheet_${Date.now()}.jpg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('JPG फोटो डाउनलोड भयो!');
+        }
+    </script>
 </body>
 </html>
