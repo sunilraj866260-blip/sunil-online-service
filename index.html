@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Passport Photo Generator - Always Connected Studio</title>
+    <title>Custom Passport Photo Generator - Firebase + PeerJS Print</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
@@ -309,7 +309,7 @@
         <div class="mobile-card">
             <div><strong>Studio Room ID:</strong> <span id="mobRoomText" class="room-code">SUNIL-STUDIO-01</span></div>
             <div style="margin-top: 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span id="mobConnBadge" class="status-pill">PC सँग जोडिँदैछ...</span>
+                <span id="mobConnBadge" class="status-pill ready">Firebase Ready ✓</span>
                 <button type="button" class="btn-mini" onclick="reconnectMobileNow()">🔄 फेरि जोड्नुहोस्</button>
             </div>
         </div>
@@ -355,12 +355,12 @@
 
     <!-- PC STUDIO & A4 LAYOUT -->
     <div id="pcPanel" class="controls">
-        <h2>कस्टम फोटो र मार्जिन सेटिङ (Always Connected Studio)</h2>
+        <h2>कस्टम फोटो र मार्जिन सेटिङ (Firebase + PeerJS Print)</h2>
 
         <div class="sync-box">
             <div class="sync-top">
                 <strong>🔗 Permanent Customer & Mobile QR</strong>
-                <span id="pcPeerStatus" class="status-pill">कनेक्सन तयार हुँदैछ...</span>
+                <span id="pcPeerStatus" class="status-pill ready">Firebase Live Ready ✓</span>
             </div>
             <div class="sync-grid">
                 <div class="qr-box">
@@ -454,6 +454,9 @@
     </div>
 
     <script>
+        // यहाँ आफ्नो Firebase Realtime Database URL राख्नुहोस्:
+        const FIREBASE_DB_URL = "https://sunil-online-service-default-rtdb.firebaseio.com";
+
         const DEFAULT_STUDIO_ROOM = 'SUNIL-STUDIO-01';
         const urlParams = new URLSearchParams(window.location.search);
         const modeParam = urlParams.get('mode');
@@ -463,8 +466,7 @@
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' }
+                    { urls: 'stun:stun1.l.google.com:19302' }
                 ]
             }
         };
@@ -475,9 +477,17 @@
         let mobileConn = null;
         let mobilePhotoDataUrl = '';
         let remotePhotoDataUrl = '';
-        let pcReconnectTimer = null;
-        let mobileReconnectTimer = null;
-        let mobileHeartbeatTimer = null;
+        let lastProcessedCmdId = '';
+        let firebasePollTimer = null;
+
+        function hasFirebaseConfig() {
+            return FIREBASE_DB_URL && !FIREBASE_DB_URL.includes('YOUR_FIREBASE_DATABASE_URL');
+        }
+
+        function getRoomDbUrl(roomId) {
+            const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
+            return `${cleanBase}/studio_print_commands/${encodeURIComponent(roomId)}.json`;
+        }
 
         function getMobileSenderUrl(roomId) {
             const base = window.location.href.split('?')[0];
@@ -508,11 +518,55 @@
             initPcReceiver(activeStudioRoom);
         }
 
-        function schedulePcReconnect(roomId) {
-            clearTimeout(pcReconnectTimer);
-            pcReconnectTimer = setTimeout(() => {
-                initPcReceiver(roomId);
-            }, 4000);
+        async function handleIncomingPrintPayload(msg) {
+            if (!msg || !msg.photoDataUrl) return;
+            if (msg.cmdId && msg.cmdId === lastProcessedCmdId) return;
+            if (msg.cmdId) lastProcessedCmdId = msg.cmdId;
+
+            remotePhotoDataUrl = msg.photoDataUrl;
+            if (msg.width) document.getElementById('photoWidth').value = msg.width;
+            if (msg.height) document.getElementById('photoHeight').value = msg.height;
+            if (msg.unit) document.getElementById('sizeUnit').value = msg.unit;
+            if (msg.qty) {
+                const firstQty = document.querySelector('.photo-qty');
+                if (firstQty) firstQty.value = msg.qty;
+            }
+
+            await generatePhotos(remotePhotoDataUrl, parseInt(msg.qty, 10) || 7);
+
+            const shouldAutoPrint =
+                document.getElementById('pcAutoPrintEnabled').checked &&
+                msg.autoPrint !== false;
+
+            if (shouldAutoPrint) {
+                setTimeout(() => {
+                    window.print();
+                }, 350);
+            }
+        }
+
+        function startFirebasePcListener(roomId) {
+            clearInterval(firebasePollTimer);
+            const badge = document.getElementById('pcPeerStatus');
+
+            if (!hasFirebaseConfig()) {
+                badge.textContent = 'PeerJS Ready (Firebase URL बाँकी)';
+                return;
+            }
+
+            badge.textContent = 'Firebase Live Ready ✓';
+            badge.classList.add('ready');
+
+            firebasePollTimer = setInterval(async () => {
+                try {
+                    const res = await fetch(getRoomDbUrl(roomId), { cache: 'no-store' });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data && data.cmdId && data.cmdId !== lastProcessedCmdId) {
+                        await handleIncomingPrintPayload(data);
+                    }
+                } catch (e) {}
+            }, 2000);
         }
 
         function initPcReceiver(roomId = activeStudioRoom) {
@@ -528,102 +582,44 @@
                 });
             }
 
-            const badge = document.getElementById('pcPeerStatus');
-            if (typeof Peer === 'undefined') {
-                badge.textContent = 'PeerJS लोड भएन';
-                return;
-            }
+            startFirebasePcListener(activeStudioRoom);
 
+            if (typeof Peer === 'undefined') return;
             if (pcPeer) {
                 try { pcPeer.destroy(); } catch (e) {}
             }
 
-            badge.classList.remove('ready');
-            badge.textContent = 'कनेक्सन जोडिँदैछ...';
-
             pcPeer = new Peer('autosize-' + activeStudioRoom, PEER_OPTIONS);
-
             pcPeer.on('open', () => {
-                badge.textContent = 'सधैँ अनलाइन / स्क्यान तयार ✓';
+                const badge = document.getElementById('pcPeerStatus');
+                badge.textContent = hasFirebaseConfig()
+                    ? 'Firebase + PeerJS Ready ✓'
+                    : 'PeerJS Ready ✓';
                 badge.classList.add('ready');
-            });
-
-            pcPeer.on('disconnected', () => {
-                badge.classList.remove('ready');
-                badge.textContent = 'पुनः जोडिँदैछ...';
-                try {
-                    pcPeer.reconnect();
-                } catch (e) {
-                    schedulePcReconnect(activeStudioRoom);
-                }
-            });
-
-            pcPeer.on('error', (err) => {
-                badge.classList.remove('ready');
-                badge.textContent = 'पुनः प्रयास हुँदैछ...';
-                if (err && err.type === 'unavailable-id') {
-                    schedulePcReconnect(activeStudioRoom);
-                } else {
-                    schedulePcReconnect(activeStudioRoom);
-                }
             });
 
             pcPeer.on('connection', (conn) => {
-                badge.textContent = 'मोबाइल / ग्राहक जोडियो ✓';
-                badge.classList.add('ready');
-
                 let chunks = [];
                 conn.on('data', async (msg) => {
                     if (!msg) return;
-
-                    if (msg.type === 'ping') {
-                        conn.send({ type: 'pong' });
-                        return;
-                    }
-
                     if (msg.type === 'chunk') {
                         chunks[msg.index] = msg.data;
                     } else if (msg.type === 'complete') {
-                        remotePhotoDataUrl = chunks.join('');
+                        const fullUrl = chunks.join('');
                         chunks = [];
-
-                        if (msg.width) document.getElementById('photoWidth').value = msg.width;
-                        if (msg.height) document.getElementById('photoHeight').value = msg.height;
-                        if (msg.unit) document.getElementById('sizeUnit').value = msg.unit;
-                        if (msg.qty) {
-                            const firstQty = document.querySelector('.photo-qty');
-                            if (firstQty) firstQty.value = msg.qty;
-                        }
-
-                        await generatePhotos(remotePhotoDataUrl, parseInt(msg.qty, 10) || 7);
+                        await handleIncomingPrintPayload({
+                            cmdId: msg.cmdId || String(Date.now()),
+                            photoDataUrl: fullUrl,
+                            qty: msg.qty,
+                            width: msg.width,
+                            height: msg.height,
+                            unit: msg.unit,
+                            autoPrint: msg.autoPrint
+                        });
                         conn.send({ type: 'received' });
-
-                        const shouldAutoPrint =
-                            document.getElementById('pcAutoPrintEnabled').checked &&
-                            msg.autoPrint !== false;
-
-                        if (shouldAutoPrint) {
-                            setTimeout(() => {
-                                window.print();
-                            }, 350);
-                        }
-                    } else if (msg.type === 'print_only') {
-                        window.print();
                     }
                 });
-
-                conn.on('close', () => {
-                    badge.textContent = 'सधैँ अनलाइन / स्क्यान तयार ✓';
-                    badge.classList.add('ready');
-                });
             });
-        }
-
-        function scheduleMobileReconnect(roomId) {
-            clearTimeout(mobileReconnectTimer);
-            mobileReconnectTimer = setTimeout(() => {
-                initMobileSender(roomId);
-            }, 4000);
         }
 
         function reconnectMobileNow() {
@@ -634,72 +630,31 @@
         function initMobileSender(targetRoomId = activeStudioRoom) {
             activeStudioRoom = (targetRoomId || DEFAULT_STUDIO_ROOM).trim().toUpperCase();
             document.getElementById('mobRoomText').textContent = activeStudioRoom;
-            const badge = document.getElementById('mobConnBadge');
 
-            if (typeof Peer === 'undefined') {
-                badge.textContent = 'कनेक्सन मड्युल उपलब्ध छैन';
-                return;
+            const badge = document.getElementById('mobConnBadge');
+            if (hasFirebaseConfig()) {
+                badge.textContent = 'Firebase Ready ✓';
+                badge.classList.add('ready');
+                if (mobilePhotoDataUrl) {
+                    document.getElementById('mobSendBtn').disabled = false;
+                }
             }
 
-            clearInterval(mobileHeartbeatTimer);
+            if (typeof Peer === 'undefined') return;
             if (mobilePeer) {
                 try { mobilePeer.destroy(); } catch (e) {}
             }
 
-            badge.classList.remove('ready');
-            badge.textContent = 'PC सँग जोडिँदैछ...';
-
             mobilePeer = new Peer(PEER_OPTIONS);
-
             mobilePeer.on('open', () => {
                 mobileConn = mobilePeer.connect('autosize-' + activeStudioRoom, { reliable: true });
-
                 mobileConn.on('open', () => {
-                    badge.textContent = 'सधैँ जोडियो ✓';
+                    badge.textContent = 'Live Connected ✓';
                     badge.classList.add('ready');
                     if (mobilePhotoDataUrl) {
                         document.getElementById('mobSendBtn').disabled = false;
                     }
-
-                    clearInterval(mobileHeartbeatTimer);
-                    mobileHeartbeatTimer = setInterval(() => {
-                        if (mobileConn && mobileConn.open) {
-                            try { mobileConn.send({ type: 'ping' }); } catch (e) {}
-                        }
-                    }, 15000);
                 });
-
-                mobileConn.on('data', (reply) => {
-                    if (reply && reply.type === 'received') {
-                        document.getElementById('mobStatusMsg').textContent =
-                            '✓ कमान्ड PC मा पुग्यो र प्रिन्ट प्रक्रिया सुरु भयो!';
-                        document.getElementById('mobSendBtn').disabled = false;
-                    }
-                });
-
-                mobileConn.on('close', () => {
-                    badge.classList.remove('ready');
-                    badge.textContent = 'पुनः जोडिँदैछ...';
-                    scheduleMobileReconnect(activeStudioRoom);
-                });
-
-                mobileConn.on('error', () => {
-                    badge.classList.remove('ready');
-                    badge.textContent = 'पुनः प्रयास हुँदैछ...';
-                    scheduleMobileReconnect(activeStudioRoom);
-                });
-            });
-
-            mobilePeer.on('disconnected', () => {
-                badge.classList.remove('ready');
-                badge.textContent = 'पुनः जोडिँदैछ...';
-                scheduleMobileReconnect(activeStudioRoom);
-            });
-
-            mobilePeer.on('error', () => {
-                badge.classList.remove('ready');
-                badge.textContent = 'पुनः प्रयास हुँदैछ...';
-                scheduleMobileReconnect(activeStudioRoom);
             });
         }
 
@@ -711,7 +666,7 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    const maxDim = 1500;
+                    const maxDim = 1200;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -728,50 +683,84 @@
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
 
-                    mobilePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+                    mobilePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     const prev = document.getElementById('mobPreviewImg');
                     prev.src = mobilePhotoDataUrl;
                     prev.style.display = 'block';
 
-                    if (mobileConn && mobileConn.open) {
-                        document.getElementById('mobSendBtn').disabled = false;
-                    }
+                    document.getElementById('mobSendBtn').disabled = false;
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function sendCommandToPc() {
-            if (!mobilePhotoDataUrl || !mobileConn || !mobileConn.open) {
-                alert('पहिले फोटो छान्नुहोस् र PC कनेक्सन जोडिँदासम्म एकछिन पर्खनुहोस्।');
-                reconnectMobileNow();
+        async function sendCommandToPc() {
+            if (!mobilePhotoDataUrl) {
+                alert('पहिले फोटो छान्नुहोस्।');
                 return;
             }
 
-            document.getElementById('mobSendBtn').disabled = true;
-            document.getElementById('mobStatusMsg').textContent = 'कमान्ड र फोटो PC मा पठाइँदैछ...';
+            const btn = document.getElementById('mobSendBtn');
+            const statusEl = document.getElementById('mobStatusMsg');
+            btn.disabled = true;
+            statusEl.textContent = 'कमान्ड र फोटो पठाइँदैछ...';
 
-            const chunkSize = 24000;
-            const totalChunks = Math.ceil(mobilePhotoDataUrl.length / chunkSize);
-
-            for (let i = 0; i < totalChunks; i++) {
-                mobileConn.send({
-                    type: 'chunk',
-                    index: i,
-                    data: mobilePhotoDataUrl.slice(i * chunkSize, (i + 1) * chunkSize)
-                });
-            }
-
-            mobileConn.send({
-                type: 'complete',
-                total: totalChunks,
+            const payload = {
+                cmdId: 'CMD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                photoDataUrl: mobilePhotoDataUrl,
                 qty: parseInt(document.getElementById('mobQty').value, 10) || 7,
                 width: document.getElementById('mobW').value,
                 height: document.getElementById('mobH').value,
                 unit: document.getElementById('mobUnit').value,
-                autoPrint: document.getElementById('mobAutoPrint').checked
-            });
+                autoPrint: document.getElementById('mobAutoPrint').checked,
+                sentAt: Date.now()
+            };
+
+            let sentOk = false;
+
+            if (hasFirebaseConfig()) {
+                try {
+                    const res = await fetch(getRoomDbUrl(activeStudioRoom), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) sentOk = true;
+                } catch (e) {}
+            }
+
+            if (mobileConn && mobileConn.open) {
+                try {
+                    const chunkSize = 24000;
+                    const totalChunks = Math.ceil(payload.photoDataUrl.length / chunkSize);
+                    for (let i = 0; i < totalChunks; i++) {
+                        mobileConn.send({
+                            type: 'chunk',
+                            index: i,
+                            data: payload.photoDataUrl.slice(i * chunkSize, (i + 1) * chunkSize)
+                        });
+                    }
+                    mobileConn.send({
+                        type: 'complete',
+                        cmdId: payload.cmdId,
+                        total: totalChunks,
+                        qty: payload.qty,
+                        width: payload.width,
+                        height: payload.height,
+                        unit: payload.unit,
+                        autoPrint: payload.autoPrint
+                    });
+                    sentOk = true;
+                } catch (e) {}
+            }
+
+            btn.disabled = false;
+            if (sentOk) {
+                statusEl.textContent = '✓ कमान्ड पठाइयो! PC मा अटोमेटिक प्रिन्ट सुरु हुँदैछ।';
+            } else {
+                statusEl.textContent = '⚠️ Firebase URL राख्नुहोस् वा PC मा पेज खुला राख्नुहोस्।';
+            }
         }
 
         function addNewUploadField() {
@@ -867,18 +856,6 @@
             await Promise.all(imagePromises);
             directPrintBtn.style.display = 'inline-block';
         }
-
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-                if (modeParam === 'mobile' || document.getElementById('mobilePanel').style.display === 'block') {
-                    if (!mobileConn || !mobileConn.open) {
-                        reconnectMobileNow();
-                    }
-                } else if (!pcPeer || pcPeer.disconnected || pcPeer.destroyed) {
-                    initPcReceiver(activeStudioRoom);
-                }
-            }
-        });
 
         window.addEventListener('DOMContentLoaded', () => {
             if (modeParam === 'mobile') {
