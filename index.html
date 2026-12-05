@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Passport Photo Generator - Mobile to PC Print</title>
+    <title>Custom Passport Photo Generator - Always Connected Studio</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
@@ -20,7 +20,6 @@
             color: #222;
         }
 
-        /* Control Panel */
         .controls {
             max-width: 720px;
             margin: 0 auto 20px auto;
@@ -209,7 +208,6 @@
             display: none;
         }
 
-        /* Mobile Sender View */
         .mobile-panel {
             display: none;
             max-width: 480px;
@@ -261,7 +259,6 @@
             cursor: not-allowed;
         }
 
-        /* Printable Area - A4 Setup */
         .print-page {
             width: 210mm;
             min-height: 297mm;
@@ -274,7 +271,6 @@
             align-content: flex-start;
         }
 
-        /* Photo Frame Dynamic Styling */
         .photo-box {
             overflow: hidden;
             background: #fafafa;
@@ -289,7 +285,6 @@
             box-sizing: border-box;
         }
 
-        /* Print Settings */
         @media print {
             body {
                 background: white;
@@ -312,9 +307,10 @@
     <div id="mobilePanel" class="mobile-panel">
         <h2>📱 मोबाइलबाट PC प्रिन्ट कमान्ड</h2>
         <div class="mobile-card">
-            <div><strong>PC Room ID:</strong> <span id="mobRoomText" class="room-code">------</span></div>
-            <div style="margin-top: 6px;">
+            <div><strong>Studio Room ID:</strong> <span id="mobRoomText" class="room-code">SUNIL-STUDIO-01</span></div>
+            <div style="margin-top: 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                 <span id="mobConnBadge" class="status-pill">PC सँग जोडिँदैछ...</span>
+                <button type="button" class="btn-mini" onclick="reconnectMobileNow()">🔄 फेरि जोड्नुहोस्</button>
             </div>
         </div>
 
@@ -359,11 +355,11 @@
 
     <!-- PC STUDIO & A4 LAYOUT -->
     <div id="pcPanel" class="controls">
-        <h2>कस्टम फोटो र मार्जिन सेटिङ (Mobile → PC Print)</h2>
+        <h2>कस्टम फोटो र मार्जिन सेटिङ (Always Connected Studio)</h2>
 
         <div class="sync-box">
             <div class="sync-top">
-                <strong>🔗 Mobile Remote Print Link</strong>
+                <strong>🔗 Permanent Customer & Mobile QR</strong>
                 <span id="pcPeerStatus" class="status-pill">कनेक्सन तयार हुँदैछ...</span>
             </div>
             <div class="sync-grid">
@@ -371,20 +367,24 @@
                     <div id="pcQrCode"></div>
                 </div>
                 <div class="room-meta">
-                    <div>Room ID: <span id="pcRoomIdText" class="room-code">------</span></div>
-                    <div style="color:#555; margin-top:4px;">मोबाइलबाट QR स्क्यान गरी फोटो पठाउँदा PC मा अटो प्रिन्ट कमान्ड चल्छ।</div>
+                    <div>
+                        Permanent Room ID:
+                        <input type="text" id="fixedRoomInput" value="SUNIL-STUDIO-01" style="font-family:monospace; font-weight:bold; padding:4px 8px; border:1px solid #9ec5fe; border-radius:4px; width:165px;">
+                        <button type="button" class="btn-mini" onclick="applyFixedRoomId()">Apply ID</button>
+                    </div>
+                    <div style="color:#555; margin-top:6px;">यो QR सधैँ एउटै रहन्छ—ग्राहक वा तपाईँको मोबाइलले जुनसुकै बेला स्क्यान गरेर पठाउन सक्नुहुन्छ।</div>
                     <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; margin-top:6px; cursor:pointer;">
                         <input type="checkbox" id="pcAutoPrintEnabled" checked>
                         <span>मोबाइलबाट कमान्ड आउनासाथ Auto-Print</span>
                     </label>
                     <div>
-                        <button type="button" class="btn-mini" onclick="copyMobileLink()">Copy Mobile Link</button>
+                        <button type="button" class="btn-mini" onclick="copyMobileLink()">Copy Permanent Link</button>
                         <button type="button" class="btn-mini secondary" onclick="openMobileModeHere()">Test Mobile View</button>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <div class="config-section-title">📏 फोटोको साइज र ग्याप</div>
         <div class="config-grid">
             <div class="config-item">
@@ -454,6 +454,7 @@
     </div>
 
     <script>
+        const DEFAULT_STUDIO_ROOM = 'SUNIL-STUDIO-01';
         const urlParams = new URLSearchParams(window.location.search);
         const modeParam = urlParams.get('mode');
         const roomParam = urlParams.get('id');
@@ -462,26 +463,21 @@
             config: {
                 iceServers: [
                     { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' }
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
                 ]
             }
         };
 
-        let pcRoomId = '';
+        let activeStudioRoom = DEFAULT_STUDIO_ROOM;
         let pcPeer = null;
         let mobilePeer = null;
         let mobileConn = null;
         let mobilePhotoDataUrl = '';
         let remotePhotoDataUrl = '';
-
-        function makeRoomId() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let id = '';
-            for (let i = 0; i < 6; i++) {
-                id += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            return id;
-        }
+        let pcReconnectTimer = null;
+        let mobileReconnectTimer = null;
+        let mobileHeartbeatTimer = null;
 
         function getMobileSenderUrl(roomId) {
             const base = window.location.href.split('?')[0];
@@ -489,9 +485,9 @@
         }
 
         function copyMobileLink() {
-            const url = getMobileSenderUrl(pcRoomId);
+            const url = getMobileSenderUrl(activeStudioRoom);
             navigator.clipboard?.writeText(url);
-            alert('मोबाइल लिङ्क कपी भयो:\n' + url);
+            alert('स्थायी मोबाइल लिङ्क कपी भयो:\n' + url);
         }
 
         function openMobileModeHere() {
@@ -499,20 +495,36 @@
             document.getElementById('printPage').style.display = 'none';
             document.getElementById('directPrintBtn').style.display = 'none';
             document.getElementById('mobilePanel').style.display = 'block';
-            initMobileSender(pcRoomId || 'DEMO01');
+            initMobileSender(activeStudioRoom);
         }
 
-        function initPcReceiver() {
-            pcRoomId = makeRoomId();
-            document.getElementById('pcRoomIdText').textContent = pcRoomId;
+        function applyFixedRoomId() {
+            const raw = (document.getElementById('fixedRoomInput').value || DEFAULT_STUDIO_ROOM)
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, '');
+            activeStudioRoom = raw || DEFAULT_STUDIO_ROOM;
+            document.getElementById('fixedRoomInput').value = activeStudioRoom;
+            initPcReceiver(activeStudioRoom);
+        }
+
+        function schedulePcReconnect(roomId) {
+            clearTimeout(pcReconnectTimer);
+            pcReconnectTimer = setTimeout(() => {
+                initPcReceiver(roomId);
+            }, 4000);
+        }
+
+        function initPcReceiver(roomId = activeStudioRoom) {
+            activeStudioRoom = roomId;
 
             const qrEl = document.getElementById('pcQrCode');
             qrEl.innerHTML = '';
             if (typeof QRCode !== 'undefined') {
                 new QRCode(qrEl, {
-                    text: getMobileSenderUrl(pcRoomId),
-                    width: 110,
-                    height: 110
+                    text: getMobileSenderUrl(activeStudioRoom),
+                    width: 115,
+                    height: 115
                 });
             }
 
@@ -522,19 +534,52 @@
                 return;
             }
 
-            pcPeer = new Peer('autosize-' + pcRoomId, PEER_OPTIONS);
+            if (pcPeer) {
+                try { pcPeer.destroy(); } catch (e) {}
+            }
+
+            badge.classList.remove('ready');
+            badge.textContent = 'कनेक्सन जोडिँदैछ...';
+
+            pcPeer = new Peer('autosize-' + activeStudioRoom, PEER_OPTIONS);
+
             pcPeer.on('open', () => {
-                badge.textContent = 'मोबाइल कमान्डको प्रतीक्षामा ✓';
+                badge.textContent = 'सधैँ अनलाइन / स्क्यान तयार ✓';
                 badge.classList.add('ready');
             });
 
+            pcPeer.on('disconnected', () => {
+                badge.classList.remove('ready');
+                badge.textContent = 'पुनः जोडिँदैछ...';
+                try {
+                    pcPeer.reconnect();
+                } catch (e) {
+                    schedulePcReconnect(activeStudioRoom);
+                }
+            });
+
+            pcPeer.on('error', (err) => {
+                badge.classList.remove('ready');
+                badge.textContent = 'पुनः प्रयास हुँदैछ...';
+                if (err && err.type === 'unavailable-id') {
+                    schedulePcReconnect(activeStudioRoom);
+                } else {
+                    schedulePcReconnect(activeStudioRoom);
+                }
+            });
+
             pcPeer.on('connection', (conn) => {
-                badge.textContent = 'मोबाइल जोडियो ✓';
+                badge.textContent = 'मोबाइल / ग्राहक जोडियो ✓';
                 badge.classList.add('ready');
 
                 let chunks = [];
                 conn.on('data', async (msg) => {
                     if (!msg) return;
+
+                    if (msg.type === 'ping') {
+                        conn.send({ type: 'pong' });
+                        return;
+                    }
 
                     if (msg.type === 'chunk') {
                         chunks[msg.index] = msg.data;
@@ -566,11 +611,29 @@
                         window.print();
                     }
                 });
+
+                conn.on('close', () => {
+                    badge.textContent = 'सधैँ अनलाइन / स्क्यान तयार ✓';
+                    badge.classList.add('ready');
+                });
             });
         }
 
-        function initMobileSender(targetRoomId) {
-            document.getElementById('mobRoomText').textContent = targetRoomId;
+        function scheduleMobileReconnect(roomId) {
+            clearTimeout(mobileReconnectTimer);
+            mobileReconnectTimer = setTimeout(() => {
+                initMobileSender(roomId);
+            }, 4000);
+        }
+
+        function reconnectMobileNow() {
+            const room = (document.getElementById('mobRoomText').textContent || activeStudioRoom).trim();
+            initMobileSender(room);
+        }
+
+        function initMobileSender(targetRoomId = activeStudioRoom) {
+            activeStudioRoom = (targetRoomId || DEFAULT_STUDIO_ROOM).trim().toUpperCase();
+            document.getElementById('mobRoomText').textContent = activeStudioRoom;
             const badge = document.getElementById('mobConnBadge');
 
             if (typeof Peer === 'undefined') {
@@ -578,18 +641,32 @@
                 return;
             }
 
-            if (mobilePeer) mobilePeer.destroy();
+            clearInterval(mobileHeartbeatTimer);
+            if (mobilePeer) {
+                try { mobilePeer.destroy(); } catch (e) {}
+            }
+
+            badge.classList.remove('ready');
+            badge.textContent = 'PC सँग जोडिँदैछ...';
+
             mobilePeer = new Peer(PEER_OPTIONS);
 
             mobilePeer.on('open', () => {
-                mobileConn = mobilePeer.connect('autosize-' + targetRoomId, { reliable: true });
+                mobileConn = mobilePeer.connect('autosize-' + activeStudioRoom, { reliable: true });
 
                 mobileConn.on('open', () => {
-                    badge.textContent = 'PC सँग जोडियो ✓';
+                    badge.textContent = 'सधैँ जोडियो ✓';
                     badge.classList.add('ready');
                     if (mobilePhotoDataUrl) {
                         document.getElementById('mobSendBtn').disabled = false;
                     }
+
+                    clearInterval(mobileHeartbeatTimer);
+                    mobileHeartbeatTimer = setInterval(() => {
+                        if (mobileConn && mobileConn.open) {
+                            try { mobileConn.send({ type: 'ping' }); } catch (e) {}
+                        }
+                    }, 15000);
                 });
 
                 mobileConn.on('data', (reply) => {
@@ -599,6 +676,30 @@
                         document.getElementById('mobSendBtn').disabled = false;
                     }
                 });
+
+                mobileConn.on('close', () => {
+                    badge.classList.remove('ready');
+                    badge.textContent = 'पुनः जोडिँदैछ...';
+                    scheduleMobileReconnect(activeStudioRoom);
+                });
+
+                mobileConn.on('error', () => {
+                    badge.classList.remove('ready');
+                    badge.textContent = 'पुनः प्रयास हुँदैछ...';
+                    scheduleMobileReconnect(activeStudioRoom);
+                });
+            });
+
+            mobilePeer.on('disconnected', () => {
+                badge.classList.remove('ready');
+                badge.textContent = 'पुनः जोडिँदैछ...';
+                scheduleMobileReconnect(activeStudioRoom);
+            });
+
+            mobilePeer.on('error', () => {
+                badge.classList.remove('ready');
+                badge.textContent = 'पुनः प्रयास हुँदैछ...';
+                scheduleMobileReconnect(activeStudioRoom);
             });
         }
 
@@ -643,7 +744,8 @@
 
         function sendCommandToPc() {
             if (!mobilePhotoDataUrl || !mobileConn || !mobileConn.open) {
-                alert('पहिले फोटो छान्नुहोस् र PC कनेक्सन जाँच्नुहोस्।');
+                alert('पहिले फोटो छान्नुहोस् र PC कनेक्सन जोडिँदासम्म एकछिन पर्खनुहोस्।');
+                reconnectMobileNow();
                 return;
             }
 
@@ -766,12 +868,24 @@
             directPrintBtn.style.display = 'inline-block';
         }
 
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (modeParam === 'mobile' || document.getElementById('mobilePanel').style.display === 'block') {
+                    if (!mobileConn || !mobileConn.open) {
+                        reconnectMobileNow();
+                    }
+                } else if (!pcPeer || pcPeer.disconnected || pcPeer.destroyed) {
+                    initPcReceiver(activeStudioRoom);
+                }
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
-            if (modeParam === 'mobile' && roomParam) {
+            if (modeParam === 'mobile') {
                 openMobileModeHere();
-                initMobileSender(roomParam);
+                initMobileSender(roomParam || DEFAULT_STUDIO_ROOM);
             } else {
-                initPcReceiver();
+                initPcReceiver(DEFAULT_STUDIO_ROOM);
             }
         });
     </script>
