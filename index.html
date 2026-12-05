@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Passport Photo Generator - Firebase + PeerJS Print</title>
+    <title>Custom Passport Photo Generator - Multi Photo Rows</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
@@ -153,23 +153,37 @@
         .upload-item {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 10px;
             padding: 10px;
             background: #f9f9f9;
             border: 1px solid #ddd;
             border-radius: 6px;
+            flex-wrap: wrap;
         }
 
         .upload-item input[type="file"] {
             flex: 1;
+            min-width: 150px;
         }
 
         .upload-item input[type="number"] {
-            width: 70px;
+            width: 68px;
             padding: 6px;
             border: 1px solid #ccc;
             border-radius: 4px;
+            background: #fff;
+        }
+
+        .btn-remove-row {
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
         }
 
         .btn-add {
@@ -232,14 +246,29 @@
             margin-bottom: 12px;
         }
 
-        .mobile-preview {
-            width: 100%;
-            max-height: 240px;
-            object-fit: contain;
+        .mob-photo-row {
+            background: #ffffff;
+            border: 1px solid #ced4da;
             border-radius: 8px;
-            margin-top: 10px;
-            display: none;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mob-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .mob-thumb {
+            width: 54px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 4px;
             border: 1px solid #ccc;
+            display: none;
         }
 
         .btn-send-print {
@@ -305,7 +334,7 @@
 
     <!-- MOBILE COMMAND SENDER VIEW -->
     <div id="mobilePanel" class="mobile-panel">
-        <h2>📱 मोबाइलबाट PC प्रिन्ट कमान्ड</h2>
+        <h2>📱 मोबाइलबाट PC Preview पठाउनुहोस्</h2>
         <div class="mobile-card">
             <div><strong>Studio Room ID:</strong> <span id="mobRoomText" class="room-code">SUNIL-STUDIO-01</span></div>
             <div style="margin-top: 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -315,16 +344,12 @@
         </div>
 
         <div class="mobile-card">
-            <label style="display:block; font-size:13px; font-weight:bold; margin-bottom:6px;">फोटो छान्नुहोस् (Camera / Gallery):</label>
-            <input type="file" id="mobPhotoInput" accept="image/*" onchange="handleMobilePhotoPick(event)" style="width:100%;">
-            <img id="mobPreviewImg" class="mobile-preview" alt="Selected Photo">
+            <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">फोटोहरू र संख्या (Multiple Photos):</div>
+            <div id="mobUploadList"></div>
+            <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addMobilePhotoRow()">+ थप फोटो (Add Photo)</button>
         </div>
 
         <div class="config-grid">
-            <div class="config-item">
-                <label>संख्या (Qty):</label>
-                <input type="number" id="mobQty" value="7" min="1" max="60">
-            </div>
             <div class="config-item">
                 <label>चौडाइ (W):</label>
                 <input type="number" id="mobW" value="1.07" step="0.01" min="0.4">
@@ -342,20 +367,15 @@
             </div>
         </div>
 
-        <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
-            <input type="checkbox" id="mobAutoPrint" checked>
-            <span>PC मा पठाउनासाथ Automatic Print चलाउने</span>
-        </label>
-
         <button id="mobSendBtn" class="btn-send-print" onclick="sendCommandToPc()" disabled>
-            🚀 PC मा पठाउनुहोस् र प्रिन्ट गर्नुहोस्
+            📤 PC Preview मा पठाउनुहोस्
         </button>
         <p id="mobStatusMsg" style="font-size:12px; color:#0f5132; margin-top:10px; text-align:center;"></p>
     </div>
 
     <!-- PC STUDIO & A4 LAYOUT -->
     <div id="pcPanel" class="controls">
-        <h2>कस्टम फोटो र मार्जिन सेटिङ (Firebase + PeerJS Print)</h2>
+        <h2>कस्टम फोटो र मार्जिन सेटिङ (Preview Only Mode)</h2>
 
         <div class="sync-box">
             <div class="sync-top">
@@ -372,11 +392,9 @@
                         <input type="text" id="fixedRoomInput" value="SUNIL-STUDIO-01" style="font-family:monospace; font-weight:bold; padding:4px 8px; border:1px solid #9ec5fe; border-radius:4px; width:165px;">
                         <button type="button" class="btn-mini" onclick="applyFixedRoomId()">Apply ID</button>
                     </div>
-                    <div style="color:#555; margin-top:6px;">यो QR सधैँ एउटै रहन्छ—ग्राहक वा तपाईँको मोबाइलले जुनसुकै बेला स्क्यान गरेर पठाउन सक्नुहुन्छ।</div>
-                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; margin-top:6px; cursor:pointer;">
-                        <input type="checkbox" id="pcAutoPrintEnabled" checked>
-                        <span>मोबाइलबाट कमान्ड आउनासाथ Auto-Print</span>
-                    </label>
+                    <div style="color:#555; margin-top:6px;">
+                        मोबाइलबाट पठाउँदा यहाँ <strong>Preview मात्र</strong> देखिन्छ; Print Dialog आफैँ खुल्दैन। तयार भएपछि तलको <strong>प्रिन्ट गर्नुहोस्</strong> बटन थिच्नुहोस्।
+                    </div>
                     <div>
                         <button type="button" class="btn-mini" onclick="copyMobileLink()">Copy Permanent Link</button>
                         <button type="button" class="btn-mini secondary" onclick="openMobileModeHere()">Test Mobile View</button>
@@ -437,11 +455,12 @@
                 <input type="file" class="photo-input" accept="image/*">
                 <label>संख्या:</label>
                 <input type="number" class="photo-qty" value="7" min="1">
+                <button type="button" class="btn-remove-row" onclick="removePcUploadRow(this)">✕</button>
             </div>
         </div>
 
-        <button class="btn-add" onclick="addNewUploadField()">+ थप फोटो (Add Photo)</button>
-        <button class="btn-generate" onclick="generatePhotos()">फोटो तयार गर्नुहोस्</button>
+        <button type="button" class="btn-add" onclick="addNewUploadField()">+ थप फोटो (Add Photo)</button>
+        <button type="button" class="btn-generate" onclick="generatePhotos()">फोटो तयार गर्नुहोस् (Preview)</button>
     </div>
 
     <div style="text-align: center;">
@@ -450,7 +469,7 @@
 
     <!-- A4 Paper Layout -->
     <div class="print-page" id="printPage">
-        <p id="placeholderText" style="color: #888; font-size: 14px; text-align: center; width: 100%;">फोटो सेलेक्ट गरेर 'फोटो तयार गर्नुहोस्' बटन थिच्नुहोस्।</p>
+        <p id="placeholderText" style="color: #888; font-size: 14px; text-align: center; width: 100%;">फोटो सेलेक्ट गरेर वा मोबाइलबाट पठाएर Preview हेर्नुहोस्।</p>
     </div>
 
     <script>
@@ -475,8 +494,6 @@
         let pcPeer = null;
         let mobilePeer = null;
         let mobileConn = null;
-        let mobilePhotoDataUrl = '';
-        let remotePhotoDataUrl = '';
         let lastProcessedCmdId = '';
         let firebasePollTimer = null;
 
@@ -505,6 +522,7 @@
             document.getElementById('printPage').style.display = 'none';
             document.getElementById('directPrintBtn').style.display = 'none';
             document.getElementById('mobilePanel').style.display = 'block';
+            ensureMobileFirstRow();
             initMobileSender(activeStudioRoom);
         }
 
@@ -518,31 +536,29 @@
             initPcReceiver(activeStudioRoom);
         }
 
-        async function handleIncomingPrintPayload(msg) {
-            if (!msg || !msg.photoDataUrl) return;
+        async function handleIncomingPreviewPayload(msg) {
+            if (!msg) return;
             if (msg.cmdId && msg.cmdId === lastProcessedCmdId) return;
             if (msg.cmdId) lastProcessedCmdId = msg.cmdId;
 
-            remotePhotoDataUrl = msg.photoDataUrl;
+            let items = [];
+            if (Array.isArray(msg.items) && msg.items.length > 0) {
+                items = msg.items.filter(it => it && it.src && (parseInt(it.qty, 10) || 0) > 0);
+            } else if (Array.isArray(msg.photos) && msg.photos.length > 0) {
+                const q = parseInt(msg.qty, 10) || 7;
+                items = msg.photos.map(src => ({ src, qty: q }));
+            } else if (msg.photoDataUrl) {
+                items = [{ src: msg.photoDataUrl, qty: parseInt(msg.qty, 10) || 7 }];
+            }
+
+            if (items.length === 0) return;
+
             if (msg.width) document.getElementById('photoWidth').value = msg.width;
             if (msg.height) document.getElementById('photoHeight').value = msg.height;
             if (msg.unit) document.getElementById('sizeUnit').value = msg.unit;
-            if (msg.qty) {
-                const firstQty = document.querySelector('.photo-qty');
-                if (firstQty) firstQty.value = msg.qty;
-            }
 
-            await generatePhotos(remotePhotoDataUrl, parseInt(msg.qty, 10) || 7);
-
-            const shouldAutoPrint =
-                document.getElementById('pcAutoPrintEnabled').checked &&
-                msg.autoPrint !== false;
-
-            if (shouldAutoPrint) {
-                setTimeout(() => {
-                    window.print();
-                }, 350);
-            }
+            // Preview मात्र देखाउने; window.print() कल गरिँदैन
+            await generatePhotos(items);
         }
 
         function startFirebasePcListener(roomId) {
@@ -563,7 +579,7 @@
                     if (!res.ok) return;
                     const data = await res.json();
                     if (data && data.cmdId && data.cmdId !== lastProcessedCmdId) {
-                        await handleIncomingPrintPayload(data);
+                        await handleIncomingPreviewPayload(data);
                     }
                 } catch (e) {}
             }, 2000);
@@ -599,23 +615,10 @@
             });
 
             pcPeer.on('connection', (conn) => {
-                let chunks = [];
                 conn.on('data', async (msg) => {
                     if (!msg) return;
-                    if (msg.type === 'chunk') {
-                        chunks[msg.index] = msg.data;
-                    } else if (msg.type === 'complete') {
-                        const fullUrl = chunks.join('');
-                        chunks = [];
-                        await handleIncomingPrintPayload({
-                            cmdId: msg.cmdId || String(Date.now()),
-                            photoDataUrl: fullUrl,
-                            qty: msg.qty,
-                            width: msg.width,
-                            height: msg.height,
-                            unit: msg.unit,
-                            autoPrint: msg.autoPrint
-                        });
+                    if (msg.type === 'preview_bundle') {
+                        await handleIncomingPreviewPayload(msg);
                         conn.send({ type: 'received' });
                     }
                 });
@@ -635,9 +638,7 @@
             if (hasFirebaseConfig()) {
                 badge.textContent = 'Firebase Ready ✓';
                 badge.classList.add('ready');
-                if (mobilePhotoDataUrl) {
-                    document.getElementById('mobSendBtn').disabled = false;
-                }
+                refreshMobileSendButtonState();
             }
 
             if (typeof Peer === 'undefined') return;
@@ -651,69 +652,134 @@
                 mobileConn.on('open', () => {
                     badge.textContent = 'Live Connected ✓';
                     badge.classList.add('ready');
-                    if (mobilePhotoDataUrl) {
-                        document.getElementById('mobSendBtn').disabled = false;
-                    }
+                    refreshMobileSendButtonState();
                 });
             });
         }
 
-        function handleMobilePhotoPick(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+        function ensureMobileFirstRow() {
+            const list = document.getElementById('mobUploadList');
+            if (list && list.children.length === 0) {
+                addMobilePhotoRow();
+            }
+        }
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxDim = 1200;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
+        function addMobilePhotoRow() {
+            const list = document.getElementById('mobUploadList');
+            const row = document.createElement('div');
+            row.className = 'mob-photo-row';
+            row.dataset.photoSrc = '';
+            row.innerHTML = `
+                <input type="file" accept="image/*" style="width:100%;" onchange="handleMobileRowFileChange(this)">
+                <div class="mob-row-top">
+                    <img class="mob-thumb" alt="Preview">
+                    <label style="font-size:12px; font-weight:bold;">संख्या:</label>
+                    <input type="number" class="mob-row-qty" value="7" min="1" max="60" style="width:68px; padding:6px; border:1px solid #ccc; border-radius:4px;">
+                    <button type="button" class="btn-remove-row" onclick="removeMobileRow(this)">✕</button>
+                </div>
+            `;
+            list.appendChild(row);
+        }
+
+        function removeMobileRow(btn) {
+            const list = document.getElementById('mobUploadList');
+            if (list.children.length <= 1) {
+                const row = btn.closest('.mob-photo-row');
+                row.dataset.photoSrc = '';
+                const fileInput = row.querySelector('input[type="file"]');
+                if (fileInput) fileInput.value = '';
+                const thumb = row.querySelector('.mob-thumb');
+                if (thumb) { thumb.src = ''; thumb.style.display = 'none'; }
+            } else {
+                btn.closest('.mob-photo-row').remove();
+            }
+            refreshMobileSendButtonState();
+        }
+
+        function resizeFileToDataUrl(file, maxDim = 1000, quality = 0.82) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
                         }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-
-                    mobilePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                    const prev = document.getElementById('mobPreviewImg');
-                    prev.src = mobilePhotoDataUrl;
-                    prev.style.display = 'block';
-
-                    document.getElementById('mobSendBtn').disabled = false;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
                 };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleMobileRowFileChange(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            const row = inputEl.closest('.mob-photo-row');
+            const thumb = row.querySelector('.mob-thumb');
+            if (!file) {
+                row.dataset.photoSrc = '';
+                thumb.style.display = 'none';
+                refreshMobileSendButtonState();
+                return;
+            }
+
+            const dataUrl = await resizeFileToDataUrl(file);
+            row.dataset.photoSrc = dataUrl;
+            thumb.src = dataUrl;
+            thumb.style.display = 'block';
+            refreshMobileSendButtonState();
+        }
+
+        function collectMobilePhotoItems() {
+            const rows = Array.from(document.querySelectorAll('#mobUploadList .mob-photo-row'));
+            const items = [];
+            for (const row of rows) {
+                const src = row.dataset.photoSrc || '';
+                const qty = parseInt(row.querySelector('.mob-row-qty')?.value, 10) || 0;
+                if (src && qty > 0) {
+                    items.push({ src, qty });
+                }
+            }
+            return items;
+        }
+
+        function refreshMobileSendButtonState() {
+            const items = collectMobilePhotoItems();
+            document.getElementById('mobSendBtn').disabled = items.length === 0;
         }
 
         async function sendCommandToPc() {
-            if (!mobilePhotoDataUrl) {
-                alert('पहिले फोटो छान्नुहोस्।');
+            const items = collectMobilePhotoItems();
+            if (items.length === 0) {
+                alert('पहिले कम्तीमा एउटा फोटो छान्नुहोस्।');
                 return;
             }
 
             const btn = document.getElementById('mobSendBtn');
             const statusEl = document.getElementById('mobStatusMsg');
             btn.disabled = true;
-            statusEl.textContent = 'कमान्ड र फोटो पठाइँदैछ...';
+            statusEl.textContent = `${items.length} वटा फोटो सेट PC Preview मा पठाइँदैछ...`;
 
             const payload = {
+                type: 'preview_bundle',
                 cmdId: 'CMD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                photoDataUrl: mobilePhotoDataUrl,
-                qty: parseInt(document.getElementById('mobQty').value, 10) || 7,
+                items: items,
                 width: document.getElementById('mobW').value,
                 height: document.getElementById('mobH').value,
                 unit: document.getElementById('mobUnit').value,
-                autoPrint: document.getElementById('mobAutoPrint').checked,
                 sentAt: Date.now()
             };
 
@@ -732,32 +798,14 @@
 
             if (mobileConn && mobileConn.open) {
                 try {
-                    const chunkSize = 24000;
-                    const totalChunks = Math.ceil(payload.photoDataUrl.length / chunkSize);
-                    for (let i = 0; i < totalChunks; i++) {
-                        mobileConn.send({
-                            type: 'chunk',
-                            index: i,
-                            data: payload.photoDataUrl.slice(i * chunkSize, (i + 1) * chunkSize)
-                        });
-                    }
-                    mobileConn.send({
-                        type: 'complete',
-                        cmdId: payload.cmdId,
-                        total: totalChunks,
-                        qty: payload.qty,
-                        width: payload.width,
-                        height: payload.height,
-                        unit: payload.unit,
-                        autoPrint: payload.autoPrint
-                    });
+                    mobileConn.send(payload);
                     sentOk = true;
                 } catch (e) {}
             }
 
             btn.disabled = false;
             if (sentOk) {
-                statusEl.textContent = '✓ कमान्ड पठाइयो! PC मा अटोमेटिक प्रिन्ट सुरु हुँदैछ।';
+                statusEl.textContent = `✓ ${items.length} फोटो सेट PC Preview मा पुग्यो! (Print Dialog स्वतः खुल्दैन)`;
             } else {
                 statusEl.textContent = '⚠️ Firebase URL राख्नुहोस् वा PC मा पेज खुला राख्नुहोस्।';
             }
@@ -771,11 +819,31 @@
                 <input type="file" class="photo-input" accept="image/*">
                 <label>संख्या:</label>
                 <input type="number" class="photo-qty" value="7" min="1">
+                <button type="button" class="btn-remove-row" onclick="removePcUploadRow(this)">✕</button>
             `;
             uploadList.appendChild(newItem);
         }
 
-        async function generatePhotos(overrideDataUrl = null, overrideQty = null) {
+        function removePcUploadRow(btn) {
+            const list = document.getElementById('uploadList');
+            if (list.children.length > 1) {
+                btn.closest('.upload-item').remove();
+            } else {
+                const row = btn.closest('.upload-item');
+                const inp = row.querySelector('.photo-input');
+                if (inp) inp.value = '';
+            }
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function generatePhotos(overrideItems = null) {
             const printPage = document.getElementById('printPage');
             const directPrintBtn = document.getElementById('directPrintBtn');
             const inputs = document.querySelectorAll('.photo-input');
@@ -794,66 +862,59 @@
 
             printPage.style.padding = `${marginTop}mm ${marginRight}mm ${marginBottom}mm ${marginLeft}mm`;
             printPage.style.gap = `${gapVal}mm`;
-
             printPage.innerHTML = '';
-            let imagePromises = [];
 
-            if (overrideDataUrl) {
-                const count = parseInt(overrideQty, 10) || 7;
-                for (let i = 0; i < count; i++) {
-                    const box = document.createElement('div');
-                    box.className = 'photo-box';
-                    box.style.width = `${widthVal}${unitVal}`;
-                    box.style.height = `${heightVal}${unitVal}`;
+            let totalBoxesAdded = 0;
 
-                    const img = document.createElement('img');
-                    img.src = overrideDataUrl;
-                    img.style.border = `${borderVal}px solid #000000`;
+            if (Array.isArray(overrideItems) && overrideItems.length > 0) {
+                for (const item of overrideItems) {
+                    const count = parseInt(item.qty, 10) || 0;
+                    if (!item.src || count <= 0) continue;
+                    for (let i = 0; i < count; i++) {
+                        const box = document.createElement('div');
+                        box.className = 'photo-box';
+                        box.style.width = `${widthVal}${unitVal}`;
+                        box.style.height = `${heightVal}${unitVal}`;
 
-                    box.appendChild(img);
-                    printPage.appendChild(box);
+                        const img = document.createElement('img');
+                        img.src = item.src;
+                        img.style.border = `${borderVal}px solid #000000`;
+
+                        box.appendChild(img);
+                        printPage.appendChild(box);
+                        totalBoxesAdded++;
+                    }
                 }
-                directPrintBtn.style.display = 'inline-block';
-                return;
+            } else {
+                for (let idx = 0; idx < inputs.length; idx++) {
+                    const file = inputs[idx].files && inputs[idx].files[0];
+                    const count = parseInt(quantities[idx].value, 10) || 0;
+                    if (file && count > 0) {
+                        const dataUrl = await readFileAsDataUrl(file);
+                        for (let i = 0; i < count; i++) {
+                            const box = document.createElement('div');
+                            box.className = 'photo-box';
+                            box.style.width = `${widthVal}${unitVal}`;
+                            box.style.height = `${heightVal}${unitVal}`;
+
+                            const img = document.createElement('img');
+                            img.src = dataUrl;
+                            img.style.border = `${borderVal}px solid #000000`;
+
+                            box.appendChild(img);
+                            printPage.appendChild(box);
+                            totalBoxesAdded++;
+                        }
+                    }
+                }
             }
 
-            inputs.forEach((input, index) => {
-                const file = input.files[0];
-                const count = parseInt(quantities[index].value) || 0;
-
-                if (file && count > 0) {
-                    const promise = new Promise((resolve) => {
-                        const reader = new FileReader();
-                        reader.onload = function(e) {
-                            for (let i = 0; i < count; i++) {
-                                const box = document.createElement('div');
-                                box.className = 'photo-box';
-                                
-                                box.style.width = `${widthVal}${unitVal}`;
-                                box.style.height = `${heightVal}${unitVal}`;
-
-                                const img = document.createElement('img');
-                                img.src = e.target.result;
-                                img.style.border = `${borderVal}px solid #000000`;
-
-                                box.appendChild(img);
-                                printPage.appendChild(box);
-                            }
-                            resolve();
-                        };
-                        reader.readAsDataURL(file);
-                    });
-                    imagePromises.push(promise);
-                }
-            });
-
-            if (imagePromises.length === 0) {
+            if (totalBoxesAdded === 0) {
                 printPage.innerHTML = '<p style="color: red; text-align: center; width: 100%;">कृपया कम्तीमा एउटा फोटो छान्नुहोस्!</p>';
                 directPrintBtn.style.display = 'none';
                 return;
             }
 
-            await Promise.all(imagePromises);
             directPrintBtn.style.display = 'inline-block';
         }
 
