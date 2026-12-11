@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Passport Photo Generator - Multi Photo Rows</title>
+    <title>Custom Passport Photo Generator - Direct Mobile Print</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
@@ -122,7 +122,7 @@
 
         .config-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
             gap: 10px;
             margin-bottom: 15px;
             background: #eef2f5;
@@ -271,6 +271,12 @@
             display: none;
         }
 
+        .mob-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .btn-send-print {
             width: 100%;
             padding: 14px;
@@ -283,9 +289,32 @@
             cursor: pointer;
         }
 
-        .btn-send-print:disabled {
+        .btn-send-preview {
+            width: 100%;
+            padding: 11px;
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-send-print:disabled, .btn-send-preview:disabled {
             background: #adb5bd;
             cursor: not-allowed;
+        }
+
+        .paper-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e9ecef;
+            color: #333;
+            margin-bottom: 10px;
         }
 
         .print-page {
@@ -293,7 +322,7 @@
             min-height: 297mm;
             background: white;
             margin: 0 auto;
-            padding: 8mm 6mm;
+            padding: 3mm;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
             display: flex;
             flex-wrap: wrap;
@@ -314,12 +343,17 @@
             box-sizing: border-box;
         }
 
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
         @media print {
             body {
                 background: white;
                 padding: 0;
             }
-            .controls, .btn-direct-print, .mobile-panel {
+            .controls, .btn-direct-print, .mobile-panel, #paperTypeBanner {
                 display: none !important;
             }
             .print-page {
@@ -334,22 +368,33 @@
 
     <!-- MOBILE COMMAND SENDER VIEW -->
     <div id="mobilePanel" class="mobile-panel">
-        <h2>📱 मोबाइलबाट PC Preview पठाउनुहोस्</h2>
+        <h2>📱 मोबाइलबाट सिधै प्रिन्ट / Preview</h2>
         <div class="mobile-card">
             <div><strong>Studio Room ID:</strong> <span id="mobRoomText" class="room-code">SUNIL-STUDIO-01</span></div>
             <div style="margin-top: 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                 <span id="mobConnBadge" class="status-pill ready">Firebase Ready ✓</span>
-                <button type="button" class="btn-mini" onclick="reconnectMobileNow()">🔄 फेरि जोड्नुहोस्</button>
+                <div>
+                    <button type="button" class="btn-mini" onclick="reconnectMobileNow()">🔄 फेरि जोड्नुहोस्</button>
+                    <button type="button" class="btn-mini secondary" onclick="backToPcMode()">💻 PC View</button>
+                </div>
             </div>
         </div>
 
         <div class="mobile-card">
-            <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">फोटोहरू र संख्या (Multiple Photos):</div>
+            <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">१. फोटोहरू र संख्या (Multiple Photos):</div>
             <div id="mobUploadList"></div>
             <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addMobilePhotoRow()">+ थप फोटो (Add Photo)</button>
         </div>
 
+        <div class="config-section-title">२. पेपर टाइप र फोटो साइज</div>
         <div class="config-grid">
+            <div class="config-item">
+                <label>Paper Type:</label>
+                <select id="mobPaperType">
+                    <option value="Glossy" selected>Glossy Paper</option>
+                    <option value="Plain">Plain Paper</option>
+                </select>
+            </div>
             <div class="config-item">
                 <label>चौडाइ (W):</label>
                 <input type="number" id="mobW" value="1.07" step="0.01" min="0.4">
@@ -365,17 +410,50 @@
                     <option value="mm">MM</option>
                 </select>
             </div>
+            <div class="config-item">
+                <label>ग्याप (mm):</label>
+                <input type="number" id="mobGap" value="2" min="0" max="20">
+            </div>
+            <div class="config-item">
+                <label>बोर्डर (px):</label>
+                <input type="number" id="mobBorder" value="1.5" step="0.5" min="0" max="5">
+            </div>
         </div>
 
-        <button id="mobSendBtn" class="btn-send-print" onclick="sendCommandToPc()" disabled>
-            📤 PC Preview मा पठाउनुहोस्
-        </button>
-        <p id="mobStatusMsg" style="font-size:12px; color:#0f5132; margin-top:10px; text-align:center;"></p>
+        <div class="config-section-title">३. पानाको मार्जिन (Margins in mm)</div>
+        <div class="config-grid">
+            <div class="config-item">
+                <label>माथि (Top):</label>
+                <input type="number" id="mobMarginTop" value="3" min="0" max="50">
+            </div>
+            <div class="config-item">
+                <label>तल (Bottom):</label>
+                <input type="number" id="mobMarginBottom" value="3" min="0" max="50">
+            </div>
+            <div class="config-item">
+                <label>बायाँ (Left):</label>
+                <input type="number" id="mobMarginLeft" value="3" min="0" max="50">
+            </div>
+            <div class="config-item">
+                <label>दायाँ (Right):</label>
+                <input type="number" id="mobMarginRight" value="3" min="0" max="50">
+            </div>
+        </div>
+
+        <div class="mob-btn-group">
+            <button id="mobDirectPrintBtn" class="btn-send-print" onclick="sendCommandToPc(true)" disabled>
+                🖨️ सिधै प्रिन्ट गर्नुहोस् (Direct Print)
+            </button>
+            <button id="mobPreviewBtn" class="btn-send-preview" onclick="sendCommandToPc(false)" disabled>
+                👁️ PC Preview मात्र पठाउनुहोस्
+            </button>
+        </div>
+        <p id="mobStatusMsg" style="font-size:12px; color:#0f5132; margin-top:10px; text-align:center; font-weight:bold;"></p>
     </div>
 
     <!-- PC STUDIO & A4 LAYOUT -->
     <div id="pcPanel" class="controls">
-        <h2>कस्टम फोटो र मार्जिन सेटिङ (Preview Only Mode)</h2>
+        <h2>कस्टम फोटो र मार्जिन सेटिङ (Direct Mobile Print Ready)</h2>
 
         <div class="sync-box">
             <div class="sync-top">
@@ -393,7 +471,7 @@
                         <button type="button" class="btn-mini" onclick="applyFixedRoomId()">Apply ID</button>
                     </div>
                     <div style="color:#555; margin-top:6px;">
-                        मोबाइलबाट पठाउँदा यहाँ <strong>Preview मात्र</strong> देखिन्छ; Print Dialog आफैँ खुल्दैन। तयार भएपछि तलको <strong>प्रिन्ट गर्नुहोस्</strong> बटन थिच्नुहोस्।
+                        मोबाइलबाट <strong>Direct Print</strong> थिच्दा PC मा स्वतः प्रिन्ट कमान्ड जान्छ। (Chrome मा <code>--kiosk-printing</code> अन भए बक्स नखुली सिधै प्रिन्ट निस्किन्छ।)
                     </div>
                     <div>
                         <button type="button" class="btn-mini" onclick="copyMobileLink()">Copy Permanent Link</button>
@@ -403,15 +481,22 @@
             </div>
         </div>
 
-        <div class="config-section-title">📏 फोटोको साइज र ग्याप</div>
+        <div class="config-section-title">📏 फोटोको साइज, पेपर टाइप र ग्याप</div>
         <div class="config-grid">
             <div class="config-item">
+                <label>Paper Type:</label>
+                <select id="paperType">
+                    <option value="Glossy" selected>Glossy Paper</option>
+                    <option value="Plain">Plain Paper</option>
+                </select>
+            </div>
+            <div class="config-item">
                 <label>चौडाइ (Width):</label>
-                <input type="number" id="photoWidth" value="1.07" step="0.1" min="0.5">
+                <input type="number" id="photoWidth" value="1.07" step="0.01" min="0.4">
             </div>
             <div class="config-item">
                 <label>उचाइ (Height):</label>
-                <input type="number" id="photoHeight" value="1.3" step="0.1" min="0.5">
+                <input type="number" id="photoHeight" value="1.3" step="0.01" min="0.4">
             </div>
             <div class="config-item">
                 <label>युनिट (Unit):</label>
@@ -426,7 +511,7 @@
             </div>
             <div class="config-item">
                 <label>बोर्डर (px):</label>
-                <input type="number" id="borderWidth" value="1.5" min="0" max="5">
+                <input type="number" id="borderWidth" value="1.5" step="0.5" min="0" max="5">
             </div>
         </div>
 
@@ -464,22 +549,23 @@
     </div>
 
     <div style="text-align: center;">
+        <div id="paperTypeBanner" class="paper-badge" style="display:none;">Selected Paper: Glossy</div><br>
         <button id="directPrintBtn" class="btn-direct-print" onclick="window.print()">🖨️ प्रिन्ट गर्नुहोस् (Print Now)</button>
     </div>
 
     <!-- A4 Paper Layout -->
     <div class="print-page" id="printPage">
-        <p id="placeholderText" style="color: #888; font-size: 14px; text-align: center; width: 100%;">फोटो सेलेक्ट गरेर वा मोबाइलबाट पठाएर Preview हेर्नुहोस्।</p>
+        <p id="placeholderText" style="color: #888; font-size: 14px; text-align: center; width: 100%;">फोटो सेलेक्ट गरेर वा मोबाइलबाट पठाएर Preview वा सिधै प्रिन्ट गर्नुहोस्।</p>
     </div>
 
     <script>
-        // यहाँ आफ्नो Firebase Realtime Database URL राख्नुहोस्:
         const FIREBASE_DB_URL = "https://sunil-online-service-default-rtdb.firebaseio.com";
 
         const DEFAULT_STUDIO_ROOM = 'SUNIL-STUDIO-01';
         const urlParams = new URLSearchParams(window.location.search);
         const modeParam = urlParams.get('mode');
         const roomParam = urlParams.get('id');
+        const pageLoadTime = Date.now();
 
         const PEER_OPTIONS = {
             config: {
@@ -513,7 +599,9 @@
 
         function copyMobileLink() {
             const url = getMobileSenderUrl(activeStudioRoom);
-            navigator.clipboard?.writeText(url);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).catch(() => {});
+            }
             alert('स्थायी मोबाइल लिङ्क कपी भयो:\n' + url);
         }
 
@@ -521,9 +609,17 @@
             document.getElementById('pcPanel').style.display = 'none';
             document.getElementById('printPage').style.display = 'none';
             document.getElementById('directPrintBtn').style.display = 'none';
+            document.getElementById('paperTypeBanner').style.display = 'none';
             document.getElementById('mobilePanel').style.display = 'block';
             ensureMobileFirstRow();
             initMobileSender(activeStudioRoom);
+        }
+
+        function backToPcMode() {
+            document.getElementById('mobilePanel').style.display = 'none';
+            document.getElementById('pcPanel').style.display = 'block';
+            document.getElementById('printPage').style.display = 'flex';
+            initPcReceiver(activeStudioRoom);
         }
 
         function applyFixedRoomId() {
@@ -553,12 +649,24 @@
 
             if (items.length === 0) return;
 
+            if (msg.paperType) document.getElementById('paperType').value = msg.paperType;
             if (msg.width) document.getElementById('photoWidth').value = msg.width;
             if (msg.height) document.getElementById('photoHeight').value = msg.height;
             if (msg.unit) document.getElementById('sizeUnit').value = msg.unit;
+            if (msg.gap !== undefined && msg.gap !== '') document.getElementById('photoGap').value = msg.gap;
+            if (msg.border !== undefined && msg.border !== '') document.getElementById('borderWidth').value = msg.border;
+            if (msg.marginTop !== undefined && msg.marginTop !== '') document.getElementById('marginTop').value = msg.marginTop;
+            if (msg.marginBottom !== undefined && msg.marginBottom !== '') document.getElementById('marginBottom').value = msg.marginBottom;
+            if (msg.marginLeft !== undefined && msg.marginLeft !== '') document.getElementById('marginLeft').value = msg.marginLeft;
+            if (msg.marginRight !== undefined && msg.marginRight !== '') document.getElementById('marginRight').value = msg.marginRight;
 
-            // Preview मात्र देखाउने; window.print() कल गरिँदैन
             await generatePhotos(items);
+
+            if (msg.autoPrint === true) {
+                setTimeout(() => {
+                    window.print();
+                }, 400);
+            }
         }
 
         function startFirebasePcListener(roomId) {
@@ -579,10 +687,14 @@
                     if (!res.ok) return;
                     const data = await res.json();
                     if (data && data.cmdId && data.cmdId !== lastProcessedCmdId) {
+                        if (data.sentAt && data.sentAt < (pageLoadTime - 5000)) {
+                            lastProcessedCmdId = data.cmdId;
+                            return;
+                        }
                         await handleIncomingPreviewPayload(data);
                     }
                 } catch (e) {}
-            }, 2000);
+            }, 1500);
         }
 
         function initPcReceiver(roomId = activeStudioRoom) {
@@ -696,7 +808,7 @@
             refreshMobileSendButtonState();
         }
 
-        function resizeFileToDataUrl(file, maxDim = 1000, quality = 0.82) {
+        function resizeFileToDataUrl(file, maxDim = 1200, quality = 0.88) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
                 reader.onload = function(e) {
@@ -758,28 +870,42 @@
 
         function refreshMobileSendButtonState() {
             const items = collectMobilePhotoItems();
-            document.getElementById('mobSendBtn').disabled = items.length === 0;
+            const disabled = items.length === 0;
+            document.getElementById('mobDirectPrintBtn').disabled = disabled;
+            document.getElementById('mobPreviewBtn').disabled = disabled;
         }
 
-        async function sendCommandToPc() {
+        async function sendCommandToPc(autoPrint = true) {
             const items = collectMobilePhotoItems();
             if (items.length === 0) {
                 alert('पहिले कम्तीमा एउटा फोटो छान्नुहोस्।');
                 return;
             }
 
-            const btn = document.getElementById('mobSendBtn');
+            const printBtn = document.getElementById('mobDirectPrintBtn');
+            const prevBtn = document.getElementById('mobPreviewBtn');
             const statusEl = document.getElementById('mobStatusMsg');
-            btn.disabled = true;
-            statusEl.textContent = `${items.length} वटा फोटो सेट PC Preview मा पठाइँदैछ...`;
+            printBtn.disabled = true;
+            prevBtn.disabled = true;
+            statusEl.textContent = autoPrint
+                ? `🖨️ ${items.length} फोटो सेट सिधै प्रिन्ट कमान्डमा पठाइँदैछ...`
+                : `📤 ${items.length} फोटो सेट PC Preview मा पठाइँदैछ...`;
 
             const payload = {
                 type: 'preview_bundle',
                 cmdId: 'CMD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                autoPrint: autoPrint,
+                paperType: document.getElementById('mobPaperType').value,
                 items: items,
                 width: document.getElementById('mobW').value,
                 height: document.getElementById('mobH').value,
                 unit: document.getElementById('mobUnit').value,
+                gap: document.getElementById('mobGap').value,
+                border: document.getElementById('mobBorder').value,
+                marginTop: document.getElementById('mobMarginTop').value,
+                marginBottom: document.getElementById('mobMarginBottom').value,
+                marginLeft: document.getElementById('mobMarginLeft').value,
+                marginRight: document.getElementById('mobMarginRight').value,
                 sentAt: Date.now()
             };
 
@@ -803,11 +929,14 @@
                 } catch (e) {}
             }
 
-            btn.disabled = false;
+            printBtn.disabled = false;
+            prevBtn.disabled = false;
             if (sentOk) {
-                statusEl.textContent = `✓ ${items.length} फोटो सेट PC Preview मा पुग्यो! (Print Dialog स्वतः खुल्दैन)`;
+                statusEl.textContent = autoPrint
+                    ? `✓ सिधै प्रिन्ट कमान्ड PC मा गयो! (${payload.paperType} Paper)`
+                    : `✓ PC Preview मा पठाइयो! (${payload.paperType} Paper)`;
             } else {
-                statusEl.textContent = '⚠️ Firebase URL राख्नुहोस् वा PC मा पेज खुला राख्नुहोस्।';
+                statusEl.textContent = '⚠️ इन्टरनेट जाँच गर्नुहोस् वा PC मा पेज खुला राख्नुहोस्।';
             }
         }
 
@@ -846,9 +975,11 @@
         async function generatePhotos(overrideItems = null) {
             const printPage = document.getElementById('printPage');
             const directPrintBtn = document.getElementById('directPrintBtn');
+            const paperBanner = document.getElementById('paperTypeBanner');
             const inputs = document.querySelectorAll('.photo-input');
             const quantities = document.querySelectorAll('.photo-qty');
             
+            const paperTypeVal = document.getElementById('paperType').value;
             const widthVal = document.getElementById('photoWidth').value;
             const heightVal = document.getElementById('photoHeight').value;
             const unitVal = document.getElementById('sizeUnit').value;
@@ -912,9 +1043,12 @@
             if (totalBoxesAdded === 0) {
                 printPage.innerHTML = '<p style="color: red; text-align: center; width: 100%;">कृपया कम्तीमा एउटा फोटो छान्नुहोस्!</p>';
                 directPrintBtn.style.display = 'none';
+                paperBanner.style.display = 'none';
                 return;
             }
 
+            paperBanner.textContent = `Paper Type: ${paperTypeVal} Paper | कुल फोटो: ${totalBoxesAdded}`;
+            paperBanner.style.display = 'inline-block';
             directPrintBtn.style.display = 'inline-block';
         }
 
