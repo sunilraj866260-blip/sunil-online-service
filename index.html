@@ -2,1065 +2,133 @@
 <html lang="ne">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom Passport Photo Generator - Direct Mobile Print</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>वडा सिफारिस प्रणाली - रोहिणी-१</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
+        :root { --primary: #1e3799; --secondary: #27ae60; --bg-light: #f4f7f6; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Arial', sans-serif; background-color: var(--bg-light); padding: 10px; margin: 0; }
+        .container { max-width: 950px; width: 100%; margin: auto; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; font-size: 20px; }
+        
+        /* Services Grid Style */
+        .services-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 20px; 
         }
-
-        body {
-            background-color: #f4f6f9;
-            padding: 20px;
-            color: #222;
-        }
-
-        .controls {
-            max-width: 720px;
-            margin: 0 auto 20px auto;
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-
-        .controls h2 {
-            font-size: 18px;
-            margin-bottom: 15px;
-            color: #333;
-            text-align: center;
-        }
-
-        .sync-box {
-            background: #f0f7ff;
-            border: 1px solid #b6d4fe;
-            border-radius: 8px;
-            padding: 14px;
-            margin-bottom: 16px;
-        }
-
-        .sync-top {
-            display: flex;
-            flex-wrap: wrap;
+        .service-card { 
+            background: #ffffff; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 8px; 
+            padding: 15px; 
+            text-align: center; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+            display: flex; 
+            flex-direction: column; 
             justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
         }
-
-        .status-pill {
-            font-size: 12px;
-            font-weight: bold;
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-pill.ready {
-            background: #d1e7dd;
-            color: #0f5132;
-        }
-
-        .sync-grid {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .qr-box {
-            background: #fff;
-            padding: 8px;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-        }
-
-        .room-meta {
-            flex: 1;
-            min-width: 220px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .room-code {
-            font-family: monospace;
-            font-size: 16px;
-            font-weight: bold;
-            color: #0d6efd;
-            letter-spacing: 1px;
-        }
-
-        .btn-mini {
-            background: #0d6efd;
-            color: #fff;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 6px;
-            margin-right: 6px;
-        }
-
-        .btn-mini.secondary {
-            background: #495057;
-        }
-
-        .config-section-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: #007bff;
-            margin: 10px 0 5px 0;
-        }
-
-        .config-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-            gap: 10px;
-            margin-bottom: 15px;
-            background: #eef2f5;
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .config-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .config-item label {
-            font-size: 11px;
-            font-weight: bold;
-            color: #555;
-            margin-bottom: 4px;
-        }
-
-        .config-item input, .config-item select {
-            padding: 6px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 13px;
-            background: #fff;
-        }
-
-        .upload-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
-            padding: 10px;
-            background: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            flex-wrap: wrap;
-        }
-
-        .upload-item input[type="file"] {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .upload-item input[type="number"] {
-            width: 68px;
-            padding: 6px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            background: #fff;
-        }
-
-        .btn-remove-row {
-            background: #dc3545;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 9px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-add {
-            background-color: #28a745;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-bottom: 10px;
+        .service-icon-title { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+        .service-desc { font-size: 13px; color: #7f8c8d; margin-bottom: 12px; }
+        
+        /* Link Button styled as green button */
+        .btn-open-link { 
+            background: var(--secondary); 
+            color: white; 
+            border: none; 
+            padding: 10px; 
+            border-radius: 6px; 
+            font-size: 15px; 
+            font-weight: bold; 
+            text-decoration: none; 
+            display: block;
             width: 100%;
+            transition: 0.2s;
         }
-
-        .btn-generate {
-            width: 100%;
-            padding: 12px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-direct-print {
-            background-color: #17a2b8;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 15px;
-            display: none;
-        }
-
-        .mobile-panel {
-            display: none;
-            max-width: 480px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 18px;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-        }
-
-        .mobile-panel h2 {
-            font-size: 18px;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .mobile-card {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 12px;
-        }
-
-        .mob-photo-row {
-            background: #ffffff;
-            border: 1px solid #ced4da;
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-
-        .mob-row-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .mob-thumb {
-            width: 54px;
-            height: 68px;
-            object-fit: cover;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            display: none;
-        }
-
-        .mob-btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .btn-send-print {
-            width: 100%;
-            padding: 14px;
-            background: #198754;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-send-preview {
-            width: 100%;
-            padding: 11px;
-            background: #0d6efd;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-send-print:disabled, .btn-send-preview:disabled {
-            background: #adb5bd;
-            cursor: not-allowed;
-        }
-
-        .paper-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            background: #e9ecef;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .print-page {
-            width: 210mm;
-            min-height: 297mm;
-            background: white;
-            margin: 0 auto;
-            padding: 3mm;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            display: flex;
-            flex-wrap: wrap;
-            align-content: flex-start;
-        }
-
-        .photo-box {
-            overflow: hidden;
-            background: #fafafa;
-            flex-shrink: 0;
-            box-sizing: border-box;
-        }
-
-        .photo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            box-sizing: border-box;
-        }
-
-        @page {
-            size: A4 portrait;
-            margin: 0;
-        }
-
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-            .controls, .btn-direct-print, .mobile-panel, #paperTypeBanner {
-                display: none !important;
-            }
-            .print-page {
-                box-shadow: none;
-                margin: 0;
-                display: flex !important;
-            }
-        }
+        .btn-open-link:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
 
-    <!-- MOBILE COMMAND SENDER VIEW -->
-    <div id="mobilePanel" class="mobile-panel">
-        <h2>📱 मोबाइलबाट सिधै प्रिन्ट / Preview</h2>
-        <div class="mobile-card">
-            <div><strong>Studio Room ID:</strong> <span id="mobRoomText" class="room-code">SUNIL-STUDIO-01</span></div>
-            <div style="margin-top: 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span id="mobConnBadge" class="status-pill ready">Firebase Ready ✓</span>
-                <div>
-                    <button type="button" class="btn-mini" onclick="reconnectMobileNow()">🔄 फेरि जोड्नुहोस्</button>
-                    <button type="button" class="btn-mini secondary" onclick="backToPcMode()">💻 PC View</button>
-                </div>
+<div class="container">
+    <h2>वडा सिफारिस प्रणाली (रोहिणी-१)</h2>
+    <p style="text-align:center; color:#555; margin-bottom:15px; font-weight:bold;">सिफारिस वा सेवा छान्नुहोस्:</p>
+    
+    <div class="services-grid">
+        <!-- पासपोर्ट साइज फोटो (New Added) -->
+        <div class="service-card" style="border: 2px dashed #27ae60; background: #f9fff9;">
+            <div>
+                <div class="service-icon-title">📷 पासपोर्ट साइज फोटो प्रिन्ट</div>
+                <div class="service-desc">घरबाटै फोटो अपलोड गरी प्रिन्ट गर्नुहोस्</div>
             </div>
+            <a href="passport.html" class="btn-open-link">सेवा लिनुहोस्</a>
         </div>
 
-        <div class="mobile-card">
-            <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">१. फोटोहरू र संख्या (Multiple Photos):</div>
-            <div id="mobUploadList"></div>
-            <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addMobilePhotoRow()">+ थप फोटो (Add Photo)</button>
+        <!-- जन्म दर्ता -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">👶 जन्म दर्ता</div>
+                <div class="service-desc">जन्म दर्ताका लागि निवेदन फारम</div>
+            </div>
+            <a href="address.html?form=birth" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
-        <div class="config-section-title">२. पेपर टाइप र फोटो साइज</div>
-        <div class="config-grid">
-            <div class="config-item">
-                <label>Paper Type:</label>
-                <select id="mobPaperType">
-                    <option value="Glossy" selected>Glossy Paper</option>
-                    <option value="Plain">Plain Paper</option>
-                </select>
+        <!-- विवाह दर्ता -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">💍 विवाह दर्ता</div>
+                <div class="service-desc">विवाह दर्ताका लागि निवेदन फारम</div>
             </div>
-            <div class="config-item">
-                <label>चौडाइ (W):</label>
-                <input type="number" id="mobW" value="1.07" step="0.01" min="0.4">
-            </div>
-            <div class="config-item">
-                <label>उचाइ (H):</label>
-                <input type="number" id="mobH" value="1.3" step="0.01" min="0.4">
-            </div>
-            <div class="config-item">
-                <label>युनिट:</label>
-                <select id="mobUnit">
-                    <option value="in" selected>Inches</option>
-                    <option value="mm">MM</option>
-                </select>
-            </div>
-            <div class="config-item">
-                <label>ग्याप (mm):</label>
-                <input type="number" id="mobGap" value="2" min="0" max="20">
-            </div>
-            <div class="config-item">
-                <label>बोर्डर (px):</label>
-                <input type="number" id="mobBorder" value="1.5" step="0.5" min="0" max="5">
-            </div>
+            <a href="address.html?form=marriage" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
-        <div class="config-section-title">३. पानाको मार्जिन (Margins in mm)</div>
-        <div class="config-grid">
-            <div class="config-item">
-                <label>माथि (Top):</label>
-                <input type="number" id="mobMarginTop" value="3" min="0" max="50">
+        <!-- मृत्यु दर्ता -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">🕊️ मृत्यु दर्ता</div>
+                <div class="service-desc">मृत्यु दर्ताका लागि निवेदन फारम</div>
             </div>
-            <div class="config-item">
-                <label>तल (Bottom):</label>
-                <input type="number" id="mobMarginBottom" value="3" min="0" max="50">
-            </div>
-            <div class="config-item">
-                <label>बायाँ (Left):</label>
-                <input type="number" id="mobMarginLeft" value="3" min="0" max="50">
-            </div>
-            <div class="config-item">
-                <label>दायाँ (Right):</label>
-                <input type="number" id="mobMarginRight" value="3" min="0" max="50">
-            </div>
+            <a href="address.html?form=death" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
-        <div class="mob-btn-group">
-            <button id="mobDirectPrintBtn" class="btn-send-print" onclick="sendCommandToPc(true)" disabled>
-                🖨️ सिधै प्रिन्ट गर्नुहोस् (Direct Print)
-            </button>
-            <button id="mobPreviewBtn" class="btn-send-preview" onclick="sendCommandToPc(false)" disabled>
-                👁️ PC Preview मात्र पठाउनुहोस्
-            </button>
+        <!-- बसाइँसराइ -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">🏠 बसाइँसराइ</div>
+                <div class="service-desc">बसाइँसराइ सिफारिस फारम</div>
+            </div>
+            <a href="address.html?form=migration" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
-        <p id="mobStatusMsg" style="font-size:12px; color:#0f5132; margin-top:10px; text-align:center; font-weight:bold;"></p>
+
+        <!-- नागरिकता सिफारिस -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">📄 नागरिकता सिफारिस</div>
+                <div class="service-desc">नागरिकता सिफारिस निवेदन</div>
+            </div>
+            <a href="address.html?form=citizenship" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
+        <!-- चारकिल्ला प्रमाण -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">🗺️ चारकिल्ला प्रमाण</div>
+                <div class="service-desc">चारकिल्ला प्रमाणित फारम</div>
+            </div>
+            <a href="address.html?form=charkilla" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
+        <!-- नाता प्रमाणित -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">👥 नाता प्रमाणित</div>
+                <div class="service-desc">नाता प्रमाणित सिफारिस फारम</div>
+            </div>
+            <a href="address.html?form=nata" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
     </div>
-
-    <!-- PC STUDIO & A4 LAYOUT -->
-    <div id="pcPanel" class="controls">
-        <h2>कस्टम फोटो र मार्जिन सेटिङ (Direct Mobile Print Ready)</h2>
-
-        <div class="sync-box">
-            <div class="sync-top">
-                <strong>🔗 Permanent Customer & Mobile QR</strong>
-                <span id="pcPeerStatus" class="status-pill ready">Firebase Live Ready ✓</span>
-            </div>
-            <div class="sync-grid">
-                <div class="qr-box">
-                    <div id="pcQrCode"></div>
-                </div>
-                <div class="room-meta">
-                    <div>
-                        Permanent Room ID:
-                        <input type="text" id="fixedRoomInput" value="SUNIL-STUDIO-01" style="font-family:monospace; font-weight:bold; padding:4px 8px; border:1px solid #9ec5fe; border-radius:4px; width:165px;">
-                        <button type="button" class="btn-mini" onclick="applyFixedRoomId()">Apply ID</button>
-                    </div>
-                    <div style="color:#555; margin-top:6px;">
-                        मोबाइलबाट <strong>Direct Print</strong> थिच्दा PC मा स्वतः प्रिन्ट कमान्ड जान्छ। (Chrome मा <code>--kiosk-printing</code> अन भए बक्स नखुली सिधै प्रिन्ट निस्किन्छ।)
-                    </div>
-                    <div>
-                        <button type="button" class="btn-mini" onclick="copyMobileLink()">Copy Permanent Link</button>
-                        <button type="button" class="btn-mini secondary" onclick="openMobileModeHere()">Test Mobile View</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="config-section-title">📏 फोटोको साइज, पेपर टाइप र ग्याप</div>
-        <div class="config-grid">
-            <div class="config-item">
-                <label>Paper Type:</label>
-                <select id="paperType">
-                    <option value="Glossy" selected>Glossy Paper</option>
-                    <option value="Plain">Plain Paper</option>
-                </select>
-            </div>
-            <div class="config-item">
-                <label>चौडाइ (Width):</label>
-                <input type="number" id="photoWidth" value="1.07" step="0.01" min="0.4">
-            </div>
-            <div class="config-item">
-                <label>उचाइ (Height):</label>
-                <input type="number" id="photoHeight" value="1.3" step="0.01" min="0.4">
-            </div>
-            <div class="config-item">
-                <label>युनिट (Unit):</label>
-                <select id="sizeUnit">
-                    <option value="in" selected>Inches (इन्च)</option>
-                    <option value="mm">MM (मिलिमिटर)</option>
-                </select>
-            </div>
-            <div class="config-item">
-                <label>बिचको ग्याप (mm):</label>
-                <input type="number" id="photoGap" value="2" min="0" max="20">
-            </div>
-            <div class="config-item">
-                <label>बोर्डर (px):</label>
-                <input type="number" id="borderWidth" value="1.5" step="0.5" min="0" max="5">
-            </div>
-        </div>
-
-        <div class="config-section-title">📄 पानाको मार्जिन (Page Margins in mm)</div>
-        <div class="config-grid">
-            <div class="config-item">
-                <label>माथि (Top):</label>
-                <input type="number" id="marginTop" value="3" min="0" max="50">
-            </div>
-            <div class="config-item">
-                <label>तल (Bottom):</label>
-                <input type="number" id="marginBottom" value="3" min="0" max="50">
-            </div>
-            <div class="config-item">
-                <label>बायाँ (Left):</label>
-                <input type="number" id="marginLeft" value="3" min="0" max="50">
-            </div>
-            <div class="config-item">
-                <label>दायाँ (Right):</label>
-                <input type="number" id="marginRight" value="3" min="0" max="50">
-            </div>
-        </div>
-
-        <div id="uploadList">
-            <div class="upload-item">
-                <input type="file" class="photo-input" accept="image/*">
-                <label>संख्या:</label>
-                <input type="number" class="photo-qty" value="7" min="1">
-                <button type="button" class="btn-remove-row" onclick="removePcUploadRow(this)">✕</button>
-            </div>
-        </div>
-
-        <button type="button" class="btn-add" onclick="addNewUploadField()">+ थप फोटो (Add Photo)</button>
-        <button type="button" class="btn-generate" onclick="generatePhotos()">फोटो तयार गर्नुहोस् (Preview)</button>
-    </div>
-
-    <div style="text-align: center;">
-        <div id="paperTypeBanner" class="paper-badge" style="display:none;">Selected Paper: Glossy</div><br>
-        <button id="directPrintBtn" class="btn-direct-print" onclick="window.print()">🖨️ प्रिन्ट गर्नुहोस् (Print Now)</button>
-    </div>
-
-    <!-- A4 Paper Layout -->
-    <div class="print-page" id="printPage">
-        <p id="placeholderText" style="color: #888; font-size: 14px; text-align: center; width: 100%;">फोटो सेलेक्ट गरेर वा मोबाइलबाट पठाएर Preview वा सिधै प्रिन्ट गर्नुहोस्।</p>
-    </div>
-
-    <script>
-        const FIREBASE_DB_URL = "https://sunil-online-service-default-rtdb.firebaseio.com";
-
-        const DEFAULT_STUDIO_ROOM = 'SUNIL-STUDIO-01';
-        const urlParams = new URLSearchParams(window.location.search);
-        const modeParam = urlParams.get('mode');
-        const roomParam = urlParams.get('id');
-        const pageLoadTime = Date.now();
-
-        const PEER_OPTIONS = {
-            config: {
-                iceServers: [
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' }
-                ]
-            }
-        };
-
-        let activeStudioRoom = DEFAULT_STUDIO_ROOM;
-        let pcPeer = null;
-        let mobilePeer = null;
-        let mobileConn = null;
-        let lastProcessedCmdId = '';
-        let firebasePollTimer = null;
-
-        function hasFirebaseConfig() {
-            return FIREBASE_DB_URL && !FIREBASE_DB_URL.includes('YOUR_FIREBASE_DATABASE_URL');
-        }
-
-        function getRoomDbUrl(roomId) {
-            const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, '');
-            return `${cleanBase}/studio_print_commands/${encodeURIComponent(roomId)}.json`;
-        }
-
-        function getMobileSenderUrl(roomId) {
-            const base = window.location.href.split('?')[0];
-            return `${base}?mode=mobile&id=${encodeURIComponent(roomId)}`;
-        }
-
-        function copyMobileLink() {
-            const url = getMobileSenderUrl(activeStudioRoom);
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).catch(() => {});
-            }
-            alert('स्थायी मोबाइल लिङ्क कपी भयो:\n' + url);
-        }
-
-        function openMobileModeHere() {
-            document.getElementById('pcPanel').style.display = 'none';
-            document.getElementById('printPage').style.display = 'none';
-            document.getElementById('directPrintBtn').style.display = 'none';
-            document.getElementById('paperTypeBanner').style.display = 'none';
-            document.getElementById('mobilePanel').style.display = 'block';
-            ensureMobileFirstRow();
-            initMobileSender(activeStudioRoom);
-        }
-
-        function backToPcMode() {
-            document.getElementById('mobilePanel').style.display = 'none';
-            document.getElementById('pcPanel').style.display = 'block';
-            document.getElementById('printPage').style.display = 'flex';
-            initPcReceiver(activeStudioRoom);
-        }
-
-        function applyFixedRoomId() {
-            const raw = (document.getElementById('fixedRoomInput').value || DEFAULT_STUDIO_ROOM)
-                .trim()
-                .toUpperCase()
-                .replace(/[^A-Z0-9_-]/g, '');
-            activeStudioRoom = raw || DEFAULT_STUDIO_ROOM;
-            document.getElementById('fixedRoomInput').value = activeStudioRoom;
-            initPcReceiver(activeStudioRoom);
-        }
-
-        async function handleIncomingPreviewPayload(msg) {
-            if (!msg) return;
-            if (msg.cmdId && msg.cmdId === lastProcessedCmdId) return;
-            if (msg.cmdId) lastProcessedCmdId = msg.cmdId;
-
-            let items = [];
-            if (Array.isArray(msg.items) && msg.items.length > 0) {
-                items = msg.items.filter(it => it && it.src && (parseInt(it.qty, 10) || 0) > 0);
-            } else if (Array.isArray(msg.photos) && msg.photos.length > 0) {
-                const q = parseInt(msg.qty, 10) || 7;
-                items = msg.photos.map(src => ({ src, qty: q }));
-            } else if (msg.photoDataUrl) {
-                items = [{ src: msg.photoDataUrl, qty: parseInt(msg.qty, 10) || 7 }];
-            }
-
-            if (items.length === 0) return;
-
-            if (msg.paperType) document.getElementById('paperType').value = msg.paperType;
-            if (msg.width) document.getElementById('photoWidth').value = msg.width;
-            if (msg.height) document.getElementById('photoHeight').value = msg.height;
-            if (msg.unit) document.getElementById('sizeUnit').value = msg.unit;
-            if (msg.gap !== undefined && msg.gap !== '') document.getElementById('photoGap').value = msg.gap;
-            if (msg.border !== undefined && msg.border !== '') document.getElementById('borderWidth').value = msg.border;
-            if (msg.marginTop !== undefined && msg.marginTop !== '') document.getElementById('marginTop').value = msg.marginTop;
-            if (msg.marginBottom !== undefined && msg.marginBottom !== '') document.getElementById('marginBottom').value = msg.marginBottom;
-            if (msg.marginLeft !== undefined && msg.marginLeft !== '') document.getElementById('marginLeft').value = msg.marginLeft;
-            if (msg.marginRight !== undefined && msg.marginRight !== '') document.getElementById('marginRight').value = msg.marginRight;
-
-            await generatePhotos(items);
-
-            if (msg.autoPrint === true) {
-                setTimeout(() => {
-                    window.print();
-                }, 400);
-            }
-        }
-
-        function startFirebasePcListener(roomId) {
-            clearInterval(firebasePollTimer);
-            const badge = document.getElementById('pcPeerStatus');
-
-            if (!hasFirebaseConfig()) {
-                badge.textContent = 'PeerJS Ready (Firebase URL बाँकी)';
-                return;
-            }
-
-            badge.textContent = 'Firebase Live Ready ✓';
-            badge.classList.add('ready');
-
-            firebasePollTimer = setInterval(async () => {
-                try {
-                    const res = await fetch(getRoomDbUrl(roomId), { cache: 'no-store' });
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    if (data && data.cmdId && data.cmdId !== lastProcessedCmdId) {
-                        if (data.sentAt && data.sentAt < (pageLoadTime - 5000)) {
-                            lastProcessedCmdId = data.cmdId;
-                            return;
-                        }
-                        await handleIncomingPreviewPayload(data);
-                    }
-                } catch (e) {}
-            }, 1500);
-        }
-
-        function initPcReceiver(roomId = activeStudioRoom) {
-            activeStudioRoom = roomId;
-
-            const qrEl = document.getElementById('pcQrCode');
-            qrEl.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(qrEl, {
-                    text: getMobileSenderUrl(activeStudioRoom),
-                    width: 115,
-                    height: 115
-                });
-            }
-
-            startFirebasePcListener(activeStudioRoom);
-
-            if (typeof Peer === 'undefined') return;
-            if (pcPeer) {
-                try { pcPeer.destroy(); } catch (e) {}
-            }
-
-            pcPeer = new Peer('autosize-' + activeStudioRoom, PEER_OPTIONS);
-            pcPeer.on('open', () => {
-                const badge = document.getElementById('pcPeerStatus');
-                badge.textContent = hasFirebaseConfig()
-                    ? 'Firebase + PeerJS Ready ✓'
-                    : 'PeerJS Ready ✓';
-                badge.classList.add('ready');
-            });
-
-            pcPeer.on('connection', (conn) => {
-                conn.on('data', async (msg) => {
-                    if (!msg) return;
-                    if (msg.type === 'preview_bundle') {
-                        await handleIncomingPreviewPayload(msg);
-                        conn.send({ type: 'received' });
-                    }
-                });
-            });
-        }
-
-        function reconnectMobileNow() {
-            const room = (document.getElementById('mobRoomText').textContent || activeStudioRoom).trim();
-            initMobileSender(room);
-        }
-
-        function initMobileSender(targetRoomId = activeStudioRoom) {
-            activeStudioRoom = (targetRoomId || DEFAULT_STUDIO_ROOM).trim().toUpperCase();
-            document.getElementById('mobRoomText').textContent = activeStudioRoom;
-
-            const badge = document.getElementById('mobConnBadge');
-            if (hasFirebaseConfig()) {
-                badge.textContent = 'Firebase Ready ✓';
-                badge.classList.add('ready');
-                refreshMobileSendButtonState();
-            }
-
-            if (typeof Peer === 'undefined') return;
-            if (mobilePeer) {
-                try { mobilePeer.destroy(); } catch (e) {}
-            }
-
-            mobilePeer = new Peer(PEER_OPTIONS);
-            mobilePeer.on('open', () => {
-                mobileConn = mobilePeer.connect('autosize-' + activeStudioRoom, { reliable: true });
-                mobileConn.on('open', () => {
-                    badge.textContent = 'Live Connected ✓';
-                    badge.classList.add('ready');
-                    refreshMobileSendButtonState();
-                });
-            });
-        }
-
-        function ensureMobileFirstRow() {
-            const list = document.getElementById('mobUploadList');
-            if (list && list.children.length === 0) {
-                addMobilePhotoRow();
-            }
-        }
-
-        function addMobilePhotoRow() {
-            const list = document.getElementById('mobUploadList');
-            const row = document.createElement('div');
-            row.className = 'mob-photo-row';
-            row.dataset.photoSrc = '';
-            row.innerHTML = `
-                <input type="file" accept="image/*" style="width:100%;" onchange="handleMobileRowFileChange(this)">
-                <div class="mob-row-top">
-                    <img class="mob-thumb" alt="Preview">
-                    <label style="font-size:12px; font-weight:bold;">संख्या:</label>
-                    <input type="number" class="mob-row-qty" value="7" min="1" max="60" style="width:68px; padding:6px; border:1px solid #ccc; border-radius:4px;">
-                    <button type="button" class="btn-remove-row" onclick="removeMobileRow(this)">✕</button>
-                </div>
-            `;
-            list.appendChild(row);
-        }
-
-        function removeMobileRow(btn) {
-            const list = document.getElementById('mobUploadList');
-            if (list.children.length <= 1) {
-                const row = btn.closest('.mob-photo-row');
-                row.dataset.photoSrc = '';
-                const fileInput = row.querySelector('input[type="file"]');
-                if (fileInput) fileInput.value = '';
-                const thumb = row.querySelector('.mob-thumb');
-                if (thumb) { thumb.src = ''; thumb.style.display = 'none'; }
-            } else {
-                btn.closest('.mob-photo-row').remove();
-            }
-            refreshMobileSendButtonState();
-        }
-
-        function resizeFileToDataUrl(file, maxDim = 1200, quality = 0.88) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleMobileRowFileChange(inputEl) {
-            const file = inputEl.files && inputEl.files[0];
-            const row = inputEl.closest('.mob-photo-row');
-            const thumb = row.querySelector('.mob-thumb');
-            if (!file) {
-                row.dataset.photoSrc = '';
-                thumb.style.display = 'none';
-                refreshMobileSendButtonState();
-                return;
-            }
-
-            const dataUrl = await resizeFileToDataUrl(file);
-            row.dataset.photoSrc = dataUrl;
-            thumb.src = dataUrl;
-            thumb.style.display = 'block';
-            refreshMobileSendButtonState();
-        }
-
-        function collectMobilePhotoItems() {
-            const rows = Array.from(document.querySelectorAll('#mobUploadList .mob-photo-row'));
-            const items = [];
-            for (const row of rows) {
-                const src = row.dataset.photoSrc || '';
-                const qty = parseInt(row.querySelector('.mob-row-qty')?.value, 10) || 0;
-                if (src && qty > 0) {
-                    items.push({ src, qty });
-                }
-            }
-            return items;
-        }
-
-        function refreshMobileSendButtonState() {
-            const items = collectMobilePhotoItems();
-            const disabled = items.length === 0;
-            document.getElementById('mobDirectPrintBtn').disabled = disabled;
-            document.getElementById('mobPreviewBtn').disabled = disabled;
-        }
-
-        async function sendCommandToPc(autoPrint = true) {
-            const items = collectMobilePhotoItems();
-            if (items.length === 0) {
-                alert('पहिले कम्तीमा एउटा फोटो छान्नुहोस्।');
-                return;
-            }
-
-            const printBtn = document.getElementById('mobDirectPrintBtn');
-            const prevBtn = document.getElementById('mobPreviewBtn');
-            const statusEl = document.getElementById('mobStatusMsg');
-            printBtn.disabled = true;
-            prevBtn.disabled = true;
-            statusEl.textContent = autoPrint
-                ? `🖨️ ${items.length} फोटो सेट सिधै प्रिन्ट कमान्डमा पठाइँदैछ...`
-                : `📤 ${items.length} फोटो सेट PC Preview मा पठाइँदैछ...`;
-
-            const payload = {
-                type: 'preview_bundle',
-                cmdId: 'CMD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                autoPrint: autoPrint,
-                paperType: document.getElementById('mobPaperType').value,
-                items: items,
-                width: document.getElementById('mobW').value,
-                height: document.getElementById('mobH').value,
-                unit: document.getElementById('mobUnit').value,
-                gap: document.getElementById('mobGap').value,
-                border: document.getElementById('mobBorder').value,
-                marginTop: document.getElementById('mobMarginTop').value,
-                marginBottom: document.getElementById('mobMarginBottom').value,
-                marginLeft: document.getElementById('mobMarginLeft').value,
-                marginRight: document.getElementById('mobMarginRight').value,
-                sentAt: Date.now()
-            };
-
-            let sentOk = false;
-
-            if (hasFirebaseConfig()) {
-                try {
-                    const res = await fetch(getRoomDbUrl(activeStudioRoom), {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (res.ok) sentOk = true;
-                } catch (e) {}
-            }
-
-            if (mobileConn && mobileConn.open) {
-                try {
-                    mobileConn.send(payload);
-                    sentOk = true;
-                } catch (e) {}
-            }
-
-            printBtn.disabled = false;
-            prevBtn.disabled = false;
-            if (sentOk) {
-                statusEl.textContent = autoPrint
-                    ? `✓ सिधै प्रिन्ट कमान्ड PC मा गयो! (${payload.paperType} Paper)`
-                    : `✓ PC Preview मा पठाइयो! (${payload.paperType} Paper)`;
-            } else {
-                statusEl.textContent = '⚠️ इन्टरनेट जाँच गर्नुहोस् वा PC मा पेज खुला राख्नुहोस्।';
-            }
-        }
-
-        function addNewUploadField() {
-            const uploadList = document.getElementById('uploadList');
-            const newItem = document.createElement('div');
-            newItem.className = 'upload-item';
-            newItem.innerHTML = `
-                <input type="file" class="photo-input" accept="image/*">
-                <label>संख्या:</label>
-                <input type="number" class="photo-qty" value="7" min="1">
-                <button type="button" class="btn-remove-row" onclick="removePcUploadRow(this)">✕</button>
-            `;
-            uploadList.appendChild(newItem);
-        }
-
-        function removePcUploadRow(btn) {
-            const list = document.getElementById('uploadList');
-            if (list.children.length > 1) {
-                btn.closest('.upload-item').remove();
-            } else {
-                const row = btn.closest('.upload-item');
-                const inp = row.querySelector('.photo-input');
-                if (inp) inp.value = '';
-            }
-        }
-
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function generatePhotos(overrideItems = null) {
-            const printPage = document.getElementById('printPage');
-            const directPrintBtn = document.getElementById('directPrintBtn');
-            const paperBanner = document.getElementById('paperTypeBanner');
-            const inputs = document.querySelectorAll('.photo-input');
-            const quantities = document.querySelectorAll('.photo-qty');
-            
-            const paperTypeVal = document.getElementById('paperType').value;
-            const widthVal = document.getElementById('photoWidth').value;
-            const heightVal = document.getElementById('photoHeight').value;
-            const unitVal = document.getElementById('sizeUnit').value;
-            const gapVal = document.getElementById('photoGap').value;
-            const borderVal = document.getElementById('borderWidth').value;
-
-            const marginTop = document.getElementById('marginTop').value || 0;
-            const marginBottom = document.getElementById('marginBottom').value || 0;
-            const marginLeft = document.getElementById('marginLeft').value || 0;
-            const marginRight = document.getElementById('marginRight').value || 0;
-
-            printPage.style.padding = `${marginTop}mm ${marginRight}mm ${marginBottom}mm ${marginLeft}mm`;
-            printPage.style.gap = `${gapVal}mm`;
-            printPage.innerHTML = '';
-
-            let totalBoxesAdded = 0;
-
-            if (Array.isArray(overrideItems) && overrideItems.length > 0) {
-                for (const item of overrideItems) {
-                    const count = parseInt(item.qty, 10) || 0;
-                    if (!item.src || count <= 0) continue;
-                    for (let i = 0; i < count; i++) {
-                        const box = document.createElement('div');
-                        box.className = 'photo-box';
-                        box.style.width = `${widthVal}${unitVal}`;
-                        box.style.height = `${heightVal}${unitVal}`;
-
-                        const img = document.createElement('img');
-                        img.src = item.src;
-                        img.style.border = `${borderVal}px solid #000000`;
-
-                        box.appendChild(img);
-                        printPage.appendChild(box);
-                        totalBoxesAdded++;
-                    }
-                }
-            } else {
-                for (let idx = 0; idx < inputs.length; idx++) {
-                    const file = inputs[idx].files && inputs[idx].files[0];
-                    const count = parseInt(quantities[idx].value, 10) || 0;
-                    if (file && count > 0) {
-                        const dataUrl = await readFileAsDataUrl(file);
-                        for (let i = 0; i < count; i++) {
-                            const box = document.createElement('div');
-                            box.className = 'photo-box';
-                            box.style.width = `${widthVal}${unitVal}`;
-                            box.style.height = `${heightVal}${unitVal}`;
-
-                            const img = document.createElement('img');
-                            img.src = dataUrl;
-                            img.style.border = `${borderVal}px solid #000000`;
-
-                            box.appendChild(img);
-                            printPage.appendChild(box);
-                            totalBoxesAdded++;
-                        }
-                    }
-                }
-            }
-
-            if (totalBoxesAdded === 0) {
-                printPage.innerHTML = '<p style="color: red; text-align: center; width: 100%;">कृपया कम्तीमा एउटा फोटो छान्नुहोस्!</p>';
-                directPrintBtn.style.display = 'none';
-                paperBanner.style.display = 'none';
-                return;
-            }
-
-            paperBanner.textContent = `Paper Type: ${paperTypeVal} Paper | कुल फोटो: ${totalBoxesAdded}`;
-            paperBanner.style.display = 'inline-block';
-            directPrintBtn.style.display = 'inline-block';
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if (modeParam === 'mobile') {
-                openMobileModeHere();
-                initMobileSender(roomParam || DEFAULT_STUDIO_ROOM);
-            } else {
-                initPcReceiver(DEFAULT_STUDIO_ROOM);
-            }
-        });
-    </script>
+</div>
 
 </body>
 </html>
