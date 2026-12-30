@@ -69,7 +69,7 @@
             margin-bottom: 6px;
         }
 
-        .address-input-group select, 
+        .address-input-group select,
         .address-input-group input {
             width: 100%;
             padding: 11px 14px;
@@ -83,7 +83,7 @@
             box-sizing: border-box;
         }
 
-        .address-input-group select:focus, 
+        .address-input-group select:focus,
         .address-input-group input:focus {
             border-color: var(--primary-color);
             background-color: #fff;
@@ -133,7 +133,7 @@
                     <option value="">-- प्रदेश छान्नुहोस् --</option>
                 </select>
             </div>
-            
+
             <div class="address-input-group">
                 <label for="in_district">जिल्ला छान्नुहोस्:</label>
                 <select id="in_district" required>
@@ -152,18 +152,18 @@
                     <option value="महानगरपालिका">महानगरपालिका</option>
                 </select>
             </div>
-            
+
             <div class="address-input-group">
                 <label for="in_palika_name">स्थानीय तहको नाम:</label>
-                <input type="text" id="in_palika_name" placeholder="उदा: शिवराज वा रोहिणी" required>
+                <input type="text" id="in_palika_name" value="रोहिणी" placeholder="उदा: शिवराज वा रोहिणी" required>
             </div>
-            
+
             <div class="address-input-group">
                 <label for="in_ward">वडा नं.:</label>
                 <select id="in_ward" required>
                     <option value="">-- वडा छान्नुहोस् --</option>
                     <script>
-                        for(let i=1; i<=32; i++) {
+                        for (let i = 1; i <= 32; i++) {
                             document.write(`<option value="${i}">वडा नं. ${i}</option>`);
                         }
                     </script>
@@ -173,7 +173,7 @@
 
         <div class="address-input-group">
             <label for="in_tole">टोल / गाउँ / बस्तीको नाम:</label>
-            <input type="text" id="in_tole" placeholder="उदा: चन्द्रौटा / पोखरभिन्डी" required>
+            <input type="text" id="in_tole" value="बगहा" placeholder="उदा: बगहा / पिप्रहवा" required>
         </div>
 
         <button type="submit" class="btn-save-address">
@@ -193,27 +193,63 @@
         "सुदूरपश्चिम प्रदेश": ["बाजुरा", "बझाङ", "दार्चुला", "बैतडी", "डडेलधुरा", "कञ्चनपुर", "डोटी", "अछाम", "कैलाली"]
     };
 
+    const DEFAULT_ADDRESS = {
+        province: "लुम्बिनी प्रदेश",
+        district: "रूपन्देही",
+        localType: "गाउँपालिका",
+        palikaName: "रोहिणी",
+        ward: "1",
+        tole: "बगहा"
+    };
+
     function loadLocationDropdowns() {
         const provinceSel = document.getElementById('in_province');
-        if(!provinceSel) return;
+        if (!provinceSel) return;
         provinceSel.innerHTML = '<option value="">-- प्रदेश छान्नुहोस् --</option>';
-        for(let prov in nepalData) {
+        for (let prov in nepalData) {
             provinceSel.innerHTML += `<option value="${prov}">${prov}</option>`;
         }
     }
 
-    function updateDistricts() {
+    function updateDistricts(selectedDistrict = "") {
         const prov = document.getElementById('in_province').value;
         const distSel = document.getElementById('in_district');
         distSel.innerHTML = '<option value="">-- जिल्ला छान्नुहोस् --</option>';
-        if(nepalData[prov]) {
+        if (nepalData[prov]) {
             nepalData[prov].forEach(d => {
-                distSel.innerHTML += `<option value="${d}">${d}</option>`;
+                const selected = d === selectedDistrict ? ' selected' : '';
+                distSel.innerHTML += `<option value="${d}"${selected}>${d}</option>`;
             });
         }
     }
 
-    // ठेगाना सेभ गरेर युजरले क्लिक गरेको सही फारममा (जस्तै birth.html, marriage.html) पठाउने फंक्सन
+    function applyDefaultOrSavedAddress() {
+        let addr = { ...DEFAULT_ADDRESS };
+        try {
+            const saved = localStorage.getItem('savedAddress');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                addr = {
+                    province: parsed.province || DEFAULT_ADDRESS.province,
+                    district: parsed.district || DEFAULT_ADDRESS.district,
+                    localType: parsed.localType || DEFAULT_ADDRESS.localType,
+                    palikaName: parsed.palikaName || DEFAULT_ADDRESS.palikaName,
+                    ward: String(parsed.ward || DEFAULT_ADDRESS.ward),
+                    tole: parsed.tole || DEFAULT_ADDRESS.tole
+                };
+            }
+        } catch (e) {}
+
+        const provinceSel = document.getElementById('in_province');
+        provinceSel.value = addr.province;
+        updateDistricts(addr.district);
+
+        document.getElementById('in_local_type').value = addr.localType;
+        document.getElementById('in_palika_name').value = addr.palikaName;
+        document.getElementById('in_ward').value = addr.ward;
+        document.getElementById('in_tole').value = addr.tole;
+    }
+
     function saveAndRedirect(event) {
         event.preventDefault();
 
@@ -226,24 +262,21 @@
             tole: document.getElementById('in_tole').value.trim()
         };
 
-        // ब्राउजरको LocalStorage मा ठेगाना सेभ गर्ने[span_2](start_span)[span_2](end_span)
         localStorage.setItem('savedAddress', JSON.stringify(addressData));
 
-        // URL (Query Parameter) बाट कुन फर्म हो पत्ता लगाउने
         const urlParams = new URLSearchParams(window.location.search);
-        const formType = urlParams.get('form'); // birth, marriage, death आदि
+        const formType = urlParams.get('form');
 
         if (formType) {
-            // यदि कुन फर्म हो खुलाएको छ भने त्यही फाइल खोल्ने (उदा: birth.html)
             window.location.href = formType + '.html';
         } else {
-            // यदि केही नभेटिएमा बाइफल्ट birth.html मा पठाउने
-            window.location.href = 'birth.html'; 
+            window.location.href = 'birth.html';
         }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
         loadLocationDropdowns();
+        applyDefaultOrSavedAddress();
     });
 </script>
 
