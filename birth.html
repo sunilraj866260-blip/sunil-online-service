@@ -3,10 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>जन्म दर्ता सिफारिस फारम - अनलाइन सिफारिस प्रणाली</title>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <title>जन्म दर्ता सिफारिस फारम</title>
     <style>
         :root { --primary: #1e3799; --secondary: #27ae60; --danger: #c0392b; }
         * { box-sizing: border-box; }
@@ -27,8 +24,6 @@
         .btn-add { background: var(--primary); color: white; padding: 10px 15px; font-size: 14px; margin-bottom: 15px; width: 100%; border-radius: 5px; border: none; cursor: pointer; }
         .btn-danger { background: var(--danger); padding: 6px 12px; font-size: 13px; width: auto; margin-top: 5px; color: white; border: none; border-radius: 4px; cursor: pointer; }
         
-        button:disabled { background: #95a5a6 !important; cursor: not-allowed !important; opacity: 0.6; }
-
         .section-title { background: #e8ecef; padding: 8px; margin: 15px 0 10px 0; font-weight: bold; border-left: 6px solid var(--primary); font-size: 15px; }
         .child-box { border: 1px dashed var(--primary); padding: 10px; margin-bottom: 15px; background: #f9fbfd; border-radius: 6px; }
         
@@ -44,27 +39,10 @@
             border: 1px solid #d3d3d3;
             box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
             box-sizing: border-box;
-            line-height: 2.1;
+            line-height: 2.0;
             font-size: 13pt;
             color: black;
             text-align: justify;
-        }
-
-        .watermark {
-            position: absolute; 
-            top: 38%; 
-            left: 5%; 
-            width: 90%;
-            font-size: 60px;
-            color: rgba(231, 76, 60, 0.25); 
-            transform: rotate(-35deg);
-            font-weight: bold; 
-            text-align: center;
-            pointer-events: none; 
-            user-select: none;
-            border: 8px dashed rgba(231, 76, 60, 0.25);
-            padding: 10px;
-            box-sizing: border-box;
         }
 
         .child-table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; }
@@ -75,17 +53,38 @@
         .recipient { line-height: 1.4; margin-bottom: 20px; }
         .subject { text-align: center; font-weight: bold; text-decoration: underline; margin: 25px 0; font-size: 15pt; }
         .content { text-indent: 40px; margin-bottom: 15px; }
-        .bottom-container { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 30px; border-top: 1px solid #000; padding-top: 15px; flex-wrap: wrap; gap: 20px; }
-        .attachment-part { width: 100%; font-size: 11pt; line-height: 1.6; }
-        .applicant-part { width: 100%; line-height: 1.6; }
+        
+        /* Attachment Left & Applicant Right */
+        .bottom-container { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            margin-top: 30px; 
+            border-top: 1px solid #000; 
+            padding-top: 15px; 
+            gap: 20px; 
+        }
+        .attachment-part { 
+            width: 55%; 
+            font-size: 11pt; 
+            line-height: 1.6; 
+            text-align: left;
+        }
+        .applicant-part { 
+            width: 40%; 
+            line-height: 1.6; 
+            text-align: left;
+            margin-left: auto;
+        }
 
         @page { size: A4 portrait; margin: 0; }
         @media print {
             body { background: white; margin: 0; padding: 0; }
             body * { visibility: hidden; }
             .container, .print-container, .print-container * { visibility: visible; }
-            .container { box-shadow: none; padding: 0; background: transparent; }
+            .container { box-shadow: none; padding: 0; background: transparent; max-width: none; }
             .no-print { display: none !important; }
+            #printView { background: white !important; padding: 0 !important; margin: 0 !important; }
             .print-container { 
                 position: absolute; 
                 left: 0; 
@@ -186,26 +185,19 @@
             </div>
             
             <button type="button" class="btn-add" onclick="addChildBox()">+ थप बच्चा थप्नुहोस्</button>
-            <button type="submit" class="btn-submit">निवेदन सेभ गर्नुहोस्</button>
+            <button type="submit" class="btn-submit">प्रिन्ट प्रिभ्यु हेर्नुहोस् / प्रिन्ट गर्नुहोस्</button>
         </form>
     </div>
 
-    <!-- 2. TRACE & PAYMENT TAB -->
-    <div id="trace-tab" class="tab-content no-print">
-        <h3>निवेदन स्थिति तथा प्रिन्ट प्रिभ्यु</h3>
-        <div id="traceResult"></div>
-    </div>
-
-    <!-- 3. A4 PRINT PREVIEW SECTION -->
+    <!-- 2. A4 PRINT PREVIEW SECTION -->
     <div id="printView" style="display:none;">
         <div class="no-print" style="margin-bottom: 15px; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            <button id="mainPrintBtn" onclick="triggerPrint()" disabled style="padding: 10px 20px; font-weight:bold; background:var(--secondary); color:white; border:none; border-radius:4px; cursor:pointer;">Download / Print A4 PDF</button>
+            <button id="mainPrintBtn" onclick="window.print()" style="padding: 10px 20px; font-weight:bold; background:var(--secondary); color:white; border:none; border-radius:4px; cursor:pointer;">Download / Print A4 PDF</button>
+            <button onclick="editForm()" style="padding: 10px 20px; background:var(--primary); color:white; border:none; cursor:pointer; border-radius:4px;">सच्याउनुहोस्</button>
             <button onclick="backToForm()" style="padding: 10px 20px; background:var(--danger); color:white; border:none; cursor:pointer; border-radius:4px;">अर्को निवेदन भर्नुहोस्</button>
         </div>
 
         <div class="print-container" id="printableArea">
-            <div id="watermarkOverlay" class="watermark">FREE COPY</div>
-
             <div class="date">मिति: <span id="p_today"></span></div>
             <div class="recipient">श्रीमान् वडा अध्यक्ष ज्यू,<br><span id="p_palika_target">रोहिणी गाउँपालिका, वडा नं. १</span>,<br><span id="p_district_target">रुपन्देही</span>, नेपाल।</div>
             <div id="p_subject" class="subject"></div>
@@ -221,7 +213,7 @@
                     सही: ...........................<br>
                     नाम: <strong id="p_f_name">………………</strong><br>
                     ठेगाना: <span id="p_applicant_address">रोहिणी-१, रुपन्देही</span><br>
-                    फोन: <span id="p_phone">98244</span>
+                    फोन: <span id="p_phone"></span>
                 </div>
             </div>
         </div>
@@ -229,31 +221,7 @@
 </div>
 
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyAVKcK8eTv1W0FtJZX_0vRQ5Vvq52f7BIM",
-        authDomain: "sunil-online-service.firebaseapp.com",
-        databaseURL: "https://sunil-online-service-default-rtdb.firebaseio.com",
-        projectId: "sunil-online-service",
-        storageBucket: "sunil-online-service.appspot.com",
-        messagingSenderId: "",
-        appId: ""
-    };
-
-    let db = null;
-    let allNivedansData = {};
     let currentAddress = {};
-
-    try {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        
-        db.ref('rochini_nivedans').on('value', (snapshot) => {
-            allNivedansData = snapshot.val() || {};
-        });
-    } catch(e) {
-        console.error("Firebase init error:", e);
-    }
-
     let childCount = 1;
 
     function initPage() {
@@ -265,7 +233,7 @@
         try {
             const options = { year: 'numeric', month: 'numeric', day: 'numeric', calendar: 'nepali' };
             document.getElementById('in_today').value = new Intl.DateTimeFormat('ne-NP-u-ca-nepali', options).format(new Date());
-        } catch (e) { document.getElementById('in_today').value = "२०८३/०३/२७"; }
+        } catch (e) { document.getElementById('in_today').value = "२०८३/०९/१५"; }
     }
 
     function loadSavedAddress() {
@@ -275,8 +243,14 @@
             const fullStr = `${currentAddress.palikaName}-${currentAddress.ward}, ${currentAddress.district}`;
             document.getElementById('default_birthplace').value = fullStr;
         } else {
-            // यदि ठेगाना सेभ नगरी सिधै आएमा address.html मा फर्काउने
-            window.location.href = 'address.html';
+            currentAddress = {
+                palikaName: 'रोहिणी',
+                localType: 'गाउँपालिका',
+                ward: '१',
+                tole: 'बगहा',
+                district: 'रुपन्देही'
+            };
+            document.getElementById('default_birthplace').value = `${currentAddress.palikaName}-${currentAddress.ward}, ${currentAddress.district}`;
         }
     }
 
@@ -314,7 +288,6 @@
 
     document.getElementById('nivedanForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        const id = 'NIV-' + Date.now();
 
         const names = document.querySelectorAll('.child-name');
         const genders = document.querySelectorAll('.child-gender');
@@ -333,8 +306,7 @@
             });
         }
 
-        const record = {
-            id: id,
+        const item = {
             today: document.getElementById('in_today').value.trim(),
             phone: document.getElementById('in_phone').value.trim(),
             applicantRole: document.getElementById('in_applicant_role').value,
@@ -345,75 +317,30 @@
             fatherRel: document.getElementById('in_father_rel').value,
             marriageDate: document.getElementById('in_marriage_date').value.trim(),
             address: currentAddress,
-            children: childrenData,
-            status: 'Pending Verification',
-            paymentType: 'FREE',
-            isVerified: false,
-            esewaCode: ''
+            children: childrenData
         };
 
-        if(db) {
-            db.ref('rochini_nivedans/' + id).set(record, (error) => {
-                if(error) {
-                    alert("डाटा सेभ गर्न समस्या भयो!");
-                } else {
-                    alert('निवेदन सफलतापुर्वक सेभ भयो!');
-                    allNivedansData[id] = record;
-                    document.getElementById('forms-tab').classList.remove('active');
-                    openPrintModal(id);
-                }
-            });
-        }
+        renderPrintView(item);
+        document.getElementById('forms-tab').classList.remove('active');
+        document.getElementById('printView').style.display = 'flex';
+        window.scrollTo(0, 0);
+
+        // Direct print dialog open
+        setTimeout(() => {
+            window.print();
+        }, 300);
     });
 
-    function submitPayment(id) {
-        const code = document.getElementById(`esewa_in_${id}`).value.trim();
-        if(!code) return alert('कृपया eSewa Code हाल्नुहोस्');
-
-        if(db) {
-            db.ref('rochini_nivedans/' + id).update({
-                paymentType: 'PAID',
-                esewaCode: code,
-                status: 'Payment Pending Admin Verification'
-            }).then(() => {
-                allNivedansData[id].esewaCode = code;
-                allN2 = allNivedansData[id].status = 'Payment Pending Admin Verification';
-                alert('भुक्तानी कोड सफलतापूर्वक पठाइयो!');
-                openPrintModal(id);
-            });
-        }
-    }
-
-    function openPrintModal(id) {
-        const item = allNivedansData[id];
-        if(!item) return;
-
+    function renderPrintView(item) {
         const addr = item.address || currentAddress;
-
-        // Trace / Payment interface box
-        const container = document.getElementById('traceResult');
-        container.innerHTML = `
-            <div style="border:1px solid #ccc; padding:15px; margin-bottom:15px; border-radius:5px; background:#fff; word-break:break-all;">
-                <h4>निवेदन ID: ${item.id}</h4>
-                <p><strong>निवेदक:</strong> ${item.name} | <strong>फोन:</strong> ${item.phone}</p>
-                <p><strong>स्थिति:</strong> <span style="color:${item.isVerified ? 'green' : 'orange'}">${item.status}</span></p>
-                
-                ${!item.isVerified ? `
-                    <div style="background:#fff3cd; padding:10px; margin:10px 0; border:1px solid #ffeeba; border-radius:4px;">
-                        <p style="margin:0 0 5px 0;"><strong>eSewa भुक्तानी कोड (Rs. 50):</strong></p>
-                        <input type="text" id="esewa_in_${item.id}" placeholder="eSewa Txn Code" value="${item.esewaCode || ''}">
-                        <button onclick="submitPayment('${item.id}')" style="margin-top:5px; padding:6px 12px; background:var(--secondary); color:white; border:none; border-radius:4px; cursor:pointer; width:100%;">भुक्तानी कोड बुझाउनुहोस्</button>
-                    </div>
-                ` : `<p style="color:green;"><b>✓ भुक्तानी प्रमाणित भयो</b> | eSewa Code: ${item.esewaCode}</p>`}
-            </div>
-        `;
 
         document.getElementById('p_today').innerText = item.today || "………………";
         document.getElementById('p_palika_target').innerText = `${addr.palikaName || 'रोहिणी'} ${addr.localType || 'गाउँपालिका'}, वडा नं. ${addr.ward || '१'}`;
         document.getElementById('p_district_target').innerText = addr.district || 'रुपन्देही';
         document.getElementById('p_subject').innerText = "विषय : जन्म दर्ता गरिपाऊँ।";
         
-        let con = `उपरोक्त सम्बन्धमा म निवेदक यस ${addr.palikaName || 'रोहिणी'} ${addr.localType || 'गाउँपालिका'} वडा नं. ${addr.ward || '१'} (${addr.tole || ''}) मा बसोबास गर्ने <strong>${item.grandpa || "………………"}</strong> को ${item.grandpaRel}, तथा श्री <strong>${item.father || "………………"}</strong> को ${item.fatherRel} <strong>${item.name || "………………"}</strong> हूँ। मिति <strong>${item.marriageDate || "………………"}</strong> मा सामाजिक परम्परा अनुसार विवाह भई बसोबास गर्दै आएकोमा तपसिल बमोजिमका हाम्रो बच्चाहरूको जन्म भएको हुदा जन्म दर्ता प्रमाणपत्र बनाउनको लागि यो निवेदन पेश गरेको छु।`;
+        let toleStr = addr.tole ? ` (${addr.tole})` : '';
+        let con = `उपरोक्त सम्बन्धमा म निवेदक यस ${addr.palikaName || 'रोहिणी'} ${addr.localType || 'गाउँपालिका'} वडा नं. ${addr.ward || '१'}${toleStr} मा बसोबास गर्ने <strong>${item.grandpa || "………………"}</strong> को ${item.grandpaRel}, तथा श्री <strong>${item.father || "………………"}</strong> को ${item.fatherRel} <strong>${item.name || "………………"}</strong> हूँ। मिति <strong>${item.marriageDate || "………………"}</strong> मा सामाजिक परम्परा अनुसार विवाह भई बसोबास गर्दै आएकोमा तपसिल बमोजिमका हाम्रो बच्चाहरूको जन्म भएको हुदा जन्म दर्ता प्रमाणपत्र बनाउनको लागि यो निवेदन पेश गरेको छु।`;
         document.getElementById('p_content').innerHTML = con;
 
         let tableHtml = `<div style="overflow-x:auto;"><table class="child-table">
@@ -447,38 +374,17 @@
 
         document.getElementById('p_attachment').innerHTML = `<strong>संलग्न कागजातहरू:</strong><br>१. बाबु-आमाको नागरिकता प्रतिलिपि<br>२. अस्पतालको जन्म डिस्चार्ज पुर्जी वा जन्म दर्ता प्रमाणपत्रको प्रतिलिपि<br>३. विवाह दर्ता प्रमाणपत्रको प्रतिलिपि`;
         document.getElementById('p_f_name').innerText = item.name || "………………";
-        document.getElementById('p_applicant_address').innerText = `${addr.palikaName}-${addr.ward}, ${addr.district}`;
+        document.getElementById('p_applicant_address').innerText = `${addr.palikaName || 'रोहिणी'}-${addr.ward || '१'}, ${addr.district || 'रुपन्देही'}`;
         document.getElementById('p_phone').innerText = item.phone || "………………";
+    }
 
-        const watermark = document.getElementById('watermarkOverlay');
-        const printBtn = document.getElementById('mainPrintBtn');
-
-        if(item.isVerified === true) {
-            watermark.style.display = 'none';
-            printBtn.disabled = false;
-            printBtn.innerText = "Download / Print A4 PDF (Verified)";
-            printBtn.style.background = "var(--secondary)";
-        } else {
-            watermark.style.display = 'block';
-            printBtn.disabled = true;
-            printBtn.innerText = "Download Disabled (Payment Verification Needed)";
-            printBtn.style.background = "#95a5a6";
-        }
-
-        document.getElementById('trace-tab').classList.add('active');
-        document.getElementById('printView').style.display = 'flex';
-        window.scrollTo(0, document.getElementById('printView').offsetTop);
+    function editForm() {
+        document.getElementById('printView').style.display = 'none';
+        document.getElementById('forms-tab').classList.add('active');
     }
 
     function backToForm() {
         window.location.href = 'address.html';
-    }
-
-    function triggerPrint() {
-        const printBtn = document.getElementById('mainPrintBtn');
-        if(!printBtn.disabled) {
-            window.print();
-        }
     }
 </script>
 </body>
