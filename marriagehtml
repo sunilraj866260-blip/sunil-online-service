@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>विवाह दर्ता प्रमाण-पत्रको निवेदन - रोहिणी वडा नं. १</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kalimati', 'Mangal', 'Noto Sans Devanagari', Arial, sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            padding: 15px;
+            color: #111;
+        }
+
+        /* Form Card (Separate input boxes for every field) */
+        .form-card {
+            max-width: 950px;
+            margin: 0 auto 24px auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card h2 {
+            text-align: center;
+            color: #1e3799;
+            border-bottom: 2px solid #1e3799;
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .addr-link {
+            text-decoration: none;
+            background: #1e3799;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .addr-badge {
+            background: #eef2ff;
+            color: #1e3799;
+            border: 1px solid #c7d2fe;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            background: #e8ecef;
+            padding: 9px 12px;
+            margin: 20px 0 12px 0;
+            font-weight: bold;
+            border-left: 6px solid #1e3799;
+            font-size: 15px;
+            color: #111;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .row .input-group {
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #111;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: #ffffff;
+            color: #111;
+            font-family: inherit;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #1e3799;
+        }
+
+        .btn-print {
+            width: 100%;
+            background-color: #27ae60;
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-print:hover {
+            background-color: #219150;
+        }
+
+        /* Screen ma tala preview lukeko */
+        .a4-container {
+            display: none;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 18mm 15mm 15mm 15mm;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            font-size: 11.5pt;
+            line-height: 1.85;
+        }
+
+        .top-meta { display: table; width: 100%; margin-bottom: 14px; }
+        .top-meta-left { display: table-cell; text-align: left; vertical-align: top; }
+        .top-meta-right { display: table-cell; text-align: right; vertical-align: top; font-weight: bold; }
+        .subject-box { text-align: center; margin: 12px 0; font-size: 13pt; font-weight: bold; text-decoration: underline; }
+        .salutation { font-weight: bold; margin-bottom: 8px; }
+        .letter-body { text-align: justify; margin-bottom: 12px; line-height: 1.95; }
+        .declaration-box { font-size: 10pt; background-color: #fafafa; border: 1px solid #ddd; padding: 8px 12px; margin: 10px 0; border-radius: 4px; }
+        .doc-section-title { font-size: 10.5pt; font-weight: bold; background-color: #f0f4f8; padding: 4px 8px; border-left: 4px solid #b30000; margin-top: 12px; margin-bottom: 6px; }
+
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        .data-table th, .data-table td { padding: 6px 8px; border: 1px solid #333; font-size: 10pt; vertical-align: top; }
+        .data-table th { background-color: #f3f4f6; font-weight: bold; }
+        .data-table td.label-col { width: 28%; font-weight: bold; background-color: #fcfcfc; }
+        .data-table td.value-col { width: 36%; }
+
+        .footer-signatures { display: table; width: 100%; margin-top: 18px; border-top: 1px solid #000; padding-top: 12px; }
+        .sig-left { display: table-cell; width: 55%; vertical-align: top; font-size: 10pt; line-height: 1.6; }
+        .sig-right { display: table-cell; width: 45%; vertical-align: top; font-size: 10pt; line-height: 1.7; padding-left: 15px; }
+        .enclosure-list { margin: 5px 0 0 18px; padding: 0; font-size: 9.5pt; }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .form-card {
+                display: none !important;
+            }
+            .a4-container {
+                display: block !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                padding: 16mm 15mm 14mm 15mm !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Form Card (All fields have separate input boxes) -->
+    <div class="form-card">
+        <div class="top-bar">
+            <a href="address.html" class="addr-link">← ठेगाना परिवर्तन गर्नुहोस्</a>
+            <div class="addr-badge" id="addr_status">ठेगाना: रोहिणी गाउँपालिका वडा नं. १, रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल</div>
+        </div>
+
+        <h2>विवाह दर्ता प्रमाण-पत्रको निवेदन फारम</h2>
+
+        <div class="row">
+            <div class="input-group">
+                <label for="in_today">मिति (वि.सं.):</label>
+                <input type="text" id="in_today" placeholder="२०८३/०९/१५">
+            </div>
+            <div class="input-group">
+                <label for="in_phone">फोन नं. (मोबाइल):</label>
+                <input type="tel" id="in_phone" placeholder="98XXXXXXXX">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="input-group">
+                <label for="in_marriage_date">विवाह भएको मिति (वि.सं.):</label>
+                <input type="text" id="in_marriage_date" placeholder="२०८०/०१/०१">
+            </div>
+            <div class="input-group">
+                <label for="in_marriage_type">विवाहको प्रकार:</label>
+                <select id="in_marriage_type">
+                    <option value="सामाजिक / धार्मिक परम्परा">सामाजिक / धार्मिक परम्परा</option>
+                    <option value="सामाजिक परम्परा">सामाजिक परम्परा</option>
+                    <option value="धार्मिक परम्परा">धार्मिक परम्परा</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-title">१. पतिको विवरण (Husband Details)</div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_husband_name">पतिको पूरा नाम, थर:</label>
+                <input type="text" id="in_husband_name" placeholder="पतिको नाम लेख्नुहोस्">
+            </div>
+            <div class="input-group">
+                <label for="in_husband_dob">पतिको जन्म मिति (वि.सं.):</label>
+                <input type="text" id="in_husband_dob" placeholder="२०५५/०१/०१">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_husband_cit">पतिको नागरिकता नं. र जिल्ला:</label>
+                <input type="text" id="in_husband_cit" placeholder="ना.प्र.नं. / जिल्ला">
+            </div>
+            <div class="input-group">
+                <label for="in_husband_grandpa">पतिको बाजेको नाम, थर:</label>
+                <input type="text" id="in_husband_grandpa" placeholder="बाजेको नाम लेख्नुहोस्">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_husband_father">पतिको बाबुको नाम, थर:</label>
+                <input type="text" id="in_husband_father" placeholder="बाबुको नाम लेख्नुहोस्">
+            </div>
+            <div class="input-group">
+                <label for="in_husband_mother">पतिको आमाको नाम, थर:</label>
+                <input type="text" id="in_husband_mother" placeholder="आमाको नाम लेख्नुहोस्">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_husband_address">पतिको स्थायी ठेगाना:</label>
+                <input type="text" id="in_husband_address" value="रोहिणी गाउँपालिका वडा नं. १, रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल">
+            </div>
+            <div class="input-group">
+                <label for="in_husband_token">पतिको टोकन नं.:</label>
+                <input type="tel" id="in_husband_token" placeholder="टोकन नं.">
+            </div>
+        </div>
+
+        <div class="section-title">२. पत्नीको विवरण (Wife Details)</div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_wife_name">पत्नीको पूरा नाम, थर:</label>
+                <input type="text" id="in_wife_name" placeholder="पत्नीको नाम लेख्नुहोस्">
+            </div>
+            <div class="input-group">
+                <label for="in_wife_dob">पत्नीको जन्म मिति (वि.सं.):</label>
+                <input type="text" id="in_wife_dob" placeholder="२०५७/०१/०१">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_wife_cit">पत्नीको नागरिकता नं. र जिल्ला:</label>
+                <input type="text" id="in_wife_cit" placeholder="ना.प्र.नं. / जिल्ला">
+            </div>
+            <div class="input-group">
+                <label for="in_wife_grandpa">पत्नीको बाजेको नाम, थर:</label>
+                <input type="text" id="in_wife_grandpa" placeholder="बाजेको नाम लेख्नुहोस्">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_wife_father">पत्नीको बाबुको नाम, थर:</label>
+                <input type="text" id="in_wife_father" placeholder="बाबुको नाम लेख्नुहोस्">
+            </div>
+            <div class="input-group">
+                <label for="in_wife_mother">पत्नीको आमाको नाम, थर:</label>
+                <input type="text" id="in_wife_mother" placeholder="आमाको नाम लेख्नुहोस्">
+            </div>
+        </div>
+        <div class="row">
+            <div class="input-group">
+                <label for="in_wife_address">पत्नीको स्थायी ठेगाना:</label>
+                <input type="text" id="in_wife_address" placeholder="ठेगाना लेख्नुहोस्">
+            </div>
+            <div class="input-group">
+                <label for="in_wife_token">पत्नीको टोकन नं.:</label>
+                <input type="tel" id="in_wife_token" placeholder="टोकन नं.">
+            </div>
+        </div>
+
+        <button type="button" class="btn-print" onclick="triggerA4Print()">🖨️ निवेदन प्रिन्ट गर्नुहोस् (Direct Print)</button>
+    </div>
+
+    <!-- Main A4 Document (Hidden on screen, shown only on print) -->
+    <div class="a4-container" id="print-area">
+        <div class="top-meta">
+            <div class="top-meta-left">
+                <strong>श्रीमान् वडा अध्यक्षज्यू,</strong><br>
+                <span id="p_office_palika">रोहिणी गाउँपालिका</span> वडा नं. <span id="p_office_ward">१</span> को कार्यालय,<br>
+                <span id="p_office_district">रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल</span>।
+            </div>
+            <div class="top-meta-right">
+                मिति: <span id="p_today">………………</span>
+            </div>
+        </div>
+
+        <div class="subject-box">
+            विषय: विवाह दर्ता प्रमाण-पत्र उपलब्ध गराइपाऊँ।
+        </div>
+
+        <div class="salutation">महोदय,</div>
+
+        <div class="letter-body">
+            उपरोक्त विषयमा हामी निवेदक श्री <strong id="p_body_husband_name">………………………………</strong> र श्रीमती <strong id="p_body_wife_name">………………………………</strong> बीच मिति <strong id="p_body_marriage_date">……………</strong> गतेका दिन <span id="p_body_marriage_type">सामाजिक / धार्मिक परम्परा</span> अनुसार विवाह सम्पन्न भएको हुँदा हाम्रो विवाह दर्ता गरी आधिकारिक विवाह प्रमाण-पत्र उपलब्ध गराइपाउन यो संयुक्त निवेदन पेश गरेका छौँ।
+        </div>
+
+        <div class="declaration-box">
+            हाम्रो विवाह सम्बन्धी पेश गरिएका कागजात तथा विवरणहरू पूर्ण रूपमा साँचो हुन्। झुठ्ठा ठहरे कानून बमोजिम सहुँला बुझाउँला।
+        </div>
+
+        <div class="doc-section-title">१. पति तथा पत्नीको विवरण (Husband & Wife Details)</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 28%;">विवरण</th>
+                    <th style="width: 36%; text-align: center;">पति (Husband)</th>
+                    <th style="width: 36%; text-align: center;">पत्नी (Wife)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="label-col">पूरा नाम, थर:</td>
+                    <td class="value-col" id="p_husband_name">………………</td>
+                    <td class="value-col" id="p_wife_name">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">जन्म मिति (वि.सं.):</td>
+                    <td class="value-col" id="p_husband_dob">………………</td>
+                    <td class="value-col" id="p_wife_dob">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">नागरिकता नं. र जिल्ला:</td>
+                    <td class="value-col" id="p_husband_cit">………………</td>
+                    <td class="value-col" id="p_wife_cit">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">बाजेको नाम, थर:</td>
+                    <td class="value-col" id="p_husband_grandpa">………………</td>
+                    <td class="value-col" id="p_wife_grandpa">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">बाबुको नाम, थर:</td>
+                    <td class="value-col" id="p_husband_father">………………</td>
+                    <td class="value-col" id="p_wife_father">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">आमाको नाम, थर:</td>
+                    <td class="value-col" id="p_husband_mother">………………</td>
+                    <td class="value-col" id="p_wife_mother">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">स्थायी ठेगाना:</td>
+                    <td class="value-col" id="p_husband_address">रोहिणी गाउँपालिका वडा नं. १, रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल</td>
+                    <td class="value-col" id="p_wife_address">………………</td>
+                </tr>
+                <tr>
+                    <td class="label-col">टोकन नं.:</td>
+                    <td class="value-col" id="p_husband_token">………………</td>
+                    <td class="value-col" id="p_wife_token">………………</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="footer-signatures">
+            <div class="sig-left">
+                <strong>संलग्न कागजातहरू:</strong>
+                <ol class="enclosure-list">
+                    <li>पति र पत्नीको नागरिकताको प्रतिलिपि</li>
+                    <li>पति र पत्नीको हालै खिचिएको फोटो (२-२ प्रति)</li>
+                    <li>विवाहको निमन्त्रणा कार्ड वा तस्बिर (भएमा)</li>
+                    <li>बसाइँसराई भई आएको भए प्रमाणपत्र</li>
+                </ol>
+            </div>
+            <div class="sig-right">
+                <strong>निवेदक:</strong><br><br>
+                सही: ...........................<br>
+                नाम: <strong id="p_sig_name">………………</strong><br>
+                ठेगाना: <span id="p_sig_address">रोहिणी गाउँपालिका वडा नं. १, रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल</span><br>
+                फोन: <span id="p_sig_phone">………………</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toNepaliDigits(str) {
+            const map = {'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};
+            return String(str).replace(/[0-9]/g, d => map[d]);
+        }
+
+        function adToBs(gy, gm, gd) {
+            const bsMonthDays = {
+                2080: [31,32,31,32,31,30,30,30,29,29,30,30],
+                2081: [31,31,32,32,31,30,30,30,29,30,29,31],
+                2082: [31,31,32,31,31,30,30,30,29,30,30,30],
+                2083: [31,32,31,32,31,30,30,29,30,29,30,29],
+                2084: [31,31,32,32,31,30,30,30,29,30,30,30],
+                2085: [31,32,31,32,31,30,30,30,29,29,30,31],
+                2086: [31,31,32,32,31,30,30,30,29,30,29,31],
+                2087: [31,31,32,31,31,31,30,29,30,29,30,30],
+                2088: [31,31,32,32,31,30,30,29,30,29,30,30],
+                2089: [31,32,31,32,31,30,30,30,29,29,30,31],
+                2090: [31,31,32,32,31,30,30,30,29,30,29,31]
+            };
+
+            const refUtc = Date.UTC(2026, 11, 30);
+            const curUtc = Date.UTC(gy, gm - 1, gd);
+            let diffDays = Math.floor((curUtc - refUtc) / 86400000);
+
+            let year = 2083;
+            let month = 9;
+            let day = 15 + diffDays;
+
+            while (day > bsMonthDays[year][month - 1]) {
+                day -= bsMonthDays[year][month - 1];
+                month++;
+                if (month > 12) {
+                    month = 1;
+                    year++;
+                    if (!bsMonthDays[year]) return null;
+                }
+            }
+
+            while (day < 1) {
+                month--;
+                if (month < 1) {
+                    month = 12;
+                    year--;
+                    if (!bsMonthDays[year]) return null;
+                }
+                day += bsMonthDays[year][month - 1];
+            }
+
+            return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+        }
+
+        function getNepalDateParts() {
+            const now = new Date();
+            const nptMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (345 * 60000);
+            const npt = new Date(nptMs);
+            return {
+                year: npt.getUTCFullYear(),
+                month: npt.getUTCMonth() + 1,
+                day: npt.getUTCDate()
+            };
+        }
+
+        function setInitialDate() {
+            const el = document.getElementById('in_today');
+            if (!el) return;
+            try {
+                const d = getNepalDateParts();
+                const bs = adToBs(d.year, d.month, d.day);
+                if (bs) {
+                    el.value = toNepaliDigits(bs);
+                    syncPrintView();
+                    return;
+                }
+            } catch (e) {}
+            el.value = "२०८३/०९/१५";
+            syncPrintView();
+        }
+
+        function loadSavedAddress() {
+            try {
+                const saved = localStorage.getItem('savedAddress');
+                if (!saved) return;
+                const addr = JSON.parse(saved);
+                const palikaName = addr.palikaName || 'रोहिणी';
+                const localType = addr.localType || 'गाउँपालिका';
+                const ward = addr.ward || '१';
+                const district = (addr.district || 'रुपन्देही').replace(/\s*जिल्ला$/u, '');
+                const officePalika = `${palikaName} ${localType}`.trim();
+                const fullAddress = `${officePalika} वडा नं. ${ward}, ${district} जिल्ला, लुम्बिनी प्रदेश, नेपाल`;
+
+                document.getElementById('p_office_palika').innerText = officePalika;
+                document.getElementById('p_office_ward').innerText = ward;
+                document.getElementById('p_office_district').innerText = `${district} जिल्ला, लुम्बिनी प्रदेश, नेपाल`;
+                document.getElementById('in_husband_address').value = fullAddress;
+                document.getElementById('p_sig_address').innerText = fullAddress;
+                document.getElementById('addr_status').innerText = `ठेगाना: ${fullAddress}`;
+            } catch (e) {}
+        }
+
+        function valOrDots(id, fallback = "………………") {
+            const el = document.getElementById(id);
+            const v = el ? el.value.trim() : "";
+            return v || fallback;
+        }
+
+        function syncPrintView() {
+            const today = valOrDots('in_today');
+            const phone = valOrDots('in_phone');
+            const mDate = valOrDots('in_marriage_date', '……………');
+            const mType = document.getElementById('in_marriage_type').value;
+
+            const hName = valOrDots('in_husband_name');
+            const hDob = valOrDots('in_husband_dob');
+            const hCit = valOrDots('in_husband_cit');
+            const hGrandpa = valOrDots('in_husband_grandpa');
+            const hFather = valOrDots('in_husband_father');
+            const hMother = valOrDots('in_husband_mother');
+            const hAddr = valOrDots('in_husband_address', 'रोहिणी गाउँपालिका वडा नं. १, रुपन्देही जिल्ला, लुम्बिनी प्रदेश, नेपाल');
+            const hToken = valOrDots('in_husband_token');
+
+            const wName = valOrDots('in_wife_name');
+            const wDob = valOrDots('in_wife_dob');
+            const wCit = valOrDots('in_wife_cit');
+            const wGrandpa = valOrDots('in_wife_grandpa');
+            const wFather = valOrDots('in_wife_father');
+            const wMother = valOrDots('in_wife_mother');
+            const wAddr = valOrDots('in_wife_address');
+            const wToken = valOrDots('in_wife_token');
+
+            document.getElementById('p_today').innerText = today;
+            document.getElementById('p_body_husband_name').innerText = hName;
+            document.getElementById('p_body_wife_name').innerText = wName;
+            document.getElementById('p_body_marriage_date').innerText = mDate;
+            document.getElementById('p_body_marriage_type').innerText = mType;
+
+            document.getElementById('p_husband_name').innerText = hName;
+            document.getElementById('p_husband_dob').innerText = hDob;
+            document.getElementById('p_husband_cit').innerText = hCit;
+            document.getElementById('p_husband_grandpa').innerText = hGrandpa;
+            document.getElementById('p_husband_father').innerText = hFather;
+            document.getElementById('p_husband_mother').innerText = hMother;
+            document.getElementById('p_husband_address').innerText = hAddr;
+            document.getElementById('p_husband_token').innerText = hToken;
+
+            document.getElementById('p_wife_name').innerText = wName;
+            document.getElementById('p_wife_dob').innerText = wDob;
+            document.getElementById('p_wife_cit').innerText = wCit;
+            document.getElementById('p_wife_grandpa').innerText = wGrandpa;
+            document.getElementById('p_wife_father').innerText = wFather;
+            document.getElementById('p_wife_mother').innerText = wMother;
+            document.getElementById('p_wife_address').innerText = wAddr;
+            document.getElementById('p_wife_token').innerText = wToken;
+
+            document.getElementById('p_sig_name').innerText = hName;
+            document.getElementById('p_sig_address').innerText = hAddr;
+            document.getElementById('p_sig_phone').innerText = phone;
+        }
+
+        function triggerA4Print() {
+            syncPrintView();
+            window.print();
+        }
+
+        function initPage() {
+            loadSavedAddress();
+            setInitialDate();
+            syncPrintView();
+        }
+
+        document.querySelectorAll('.form-card input, .form-card select').forEach(el => {
+            el.addEventListener('input', syncPrintView);
+            el.addEventListener('change', syncPrintView);
+        });
+
+        document.addEventListener('DOMContentLoaded', initPage);
+        window.addEventListener('load', initPage);
+        window.addEventListener('pageshow', initPage);
+    </script>
+</body>
+</html>
