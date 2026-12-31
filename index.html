@@ -7,41 +7,39 @@
     <style>
         :root { --primary: #1e3799; --secondary: #27ae60; --bg-light: #f4f7f6; }
         * { box-sizing: border-box; }
-        body { font-family: 'Arial', sans-serif; background-color: var(--bg-light); padding: 10px; margin: 0; }
-        .container { max-width: 950px; width: 100%; margin: auto; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; font-size: 20px; }
-        
-        /* Services Grid Style */
-        .services-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
-            gap: 15px; 
-            margin-bottom: 20px; 
+        body { font-family: 'Kalimati', 'Mangal', 'Arial', sans-serif; background-color: var(--bg-light); padding: 10px; margin: 0; }
+        .container { max-width: 980px; width: 100%; margin: auto; background: white; padding: 18px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; font-size: 21px; margin-top: 0; }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
         }
-        .service-card { 
-            background: #ffffff; 
-            border: 1px solid #e0e0e0; 
-            border-radius: 8px; 
-            padding: 15px; 
-            text-align: center; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
-            display: flex; 
-            flex-direction: column; 
+        .service-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
             justify-content: space-between;
         }
         .service-icon-title { font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
         .service-desc { font-size: 13px; color: #7f8c8d; margin-bottom: 12px; }
-        
-        /* Link Button styled as green button */
-        .btn-open-link { 
-            background: var(--secondary); 
-            color: white; 
-            border: none; 
-            padding: 10px; 
-            border-radius: 6px; 
-            font-size: 15px; 
-            font-weight: bold; 
-            text-decoration: none; 
+
+        .btn-open-link {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
             display: block;
             width: 100%;
             transition: 0.2s;
@@ -54,9 +52,9 @@
 <div class="container">
     <h2>वडा सिफारिस प्रणाली (रोहिणी-१)</h2>
     <p style="text-align:center; color:#555; margin-bottom:15px; font-weight:bold;">सिफारिस वा सेवा छान्नुहोस्:</p>
-    
+
     <div class="services-grid">
-        <!-- पासपोर्ट साइज फोटो (New Added) -->
+        <!-- पासपोर्ट साइज फोटो -->
         <div class="service-card" style="border: 2px dashed #27ae60; background: #f9fff9;">
             <div>
                 <div class="service-icon-title">📷 पासपोर्ट साइज फोटो प्रिन्ट</div>
@@ -74,6 +72,15 @@
             <a href="address.html?form=birth" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
+        <!-- जन्म दर्ता प्रतिलिपि -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">👶 जन्म दर्ता प्रतिलिपि</div>
+                <div class="service-desc">जन्म दर्ता प्रमाण-पत्र प्रतिलिपि निवेदन</div>
+            </div>
+            <a href="address.html?form=birth-copy" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
         <!-- विवाह दर्ता -->
         <div class="service-card">
             <div>
@@ -83,6 +90,15 @@
             <a href="address.html?form=marriage" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
+        <!-- विवाह दर्ता प्रतिलिपि -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">💍 विवाह दर्ता प्रतिलिपि</div>
+                <div class="service-desc">विवाह दर्ता प्रमाण-पत्र प्रतिलिपि निवेदन</div>
+            </div>
+            <a href="address.html?form=marriage-copy" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
         <!-- मृत्यु दर्ता -->
         <div class="service-card">
             <div>
@@ -90,6 +106,15 @@
                 <div class="service-desc">मृत्यु दर्ताका लागि निवेदन फारम</div>
             </div>
             <a href="address.html?form=death" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
+        <!-- मृत्यु दर्ता प्रतिलिपि -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">🕊️ मृत्यु दर्ता प्रतिलिपि</div>
+                <div class="service-desc">मृत्यु दर्ता प्रमाण-पत्र प्रतिलिपि निवेदन</div>
+            </div>
+            <a href="address.html?form=death-copy" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
         <!-- बसाइँसराइ -->
@@ -110,6 +135,15 @@
             <a href="address.html?form=citizenship" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
 
+        <!-- नागरिकता प्रतिलिपि सिफारिस -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">🪪 नागरिकता प्रतिलिपि सिफारिस</div>
+                <div class="service-desc">नेपाली नागरिकता प्रतिलिपि / त्रुटि सच्याउने निवेदन</div>
+            </div>
+            <a href="address.html?form=citizenship-copy" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
         <!-- चारकिल्ला प्रमाण -->
         <div class="service-card">
             <div>
@@ -126,6 +160,24 @@
                 <div class="service-desc">नाता प्रमाणित सिफारिस फारम</div>
             </div>
             <a href="address.html?form=nata" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
+        <!-- विद्युत जडान सिफारिस -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">⚡ विद्युत जडान सिफारिस</div>
+                <div class="service-desc">मिटर / विद्युत लाइन जडान सिफारिस निवेदन</div>
+            </div>
+            <a href="address.html?form=electricity" class="btn-open-link">निवेदन खोल्नुहोस्</a>
+        </div>
+
+        <!-- मधेशी प्रमाणपत्र सिफारिस -->
+        <div class="service-card">
+            <div>
+                <div class="service-icon-title">📜 मधेशी प्रमाणपत्र सिफारिस</div>
+                <div class="service-desc">मधेशी समुदाय प्रमाणित सिफारिस निवेदन</div>
+            </div>
+            <a href="address.html?form=madhesi" class="btn-open-link">निवेदन खोल्नुहोस्</a>
         </div>
     </div>
 </div>
