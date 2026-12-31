@@ -1,1 +1,688 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>निवेदनको ढाँचा - A4</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kalimati', 'Mangal', 'Noto Sans Devanagari', Arial, sans-serif;
+            background-color: #eef2f5;
+            margin: 0;
+            padding: 15px;
+            color: #000;
+        }
+
+        /* Entry Form (Hidden on print) */
+        .form-card {
+            max-width: 960px;
+            margin: 0 auto 20px auto;
+            background: #fff;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .addr-link {
+            text-decoration: none;
+            background: #1e3799;
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .addr-badge {
+            background: #eef2ff;
+            color: #1e3799;
+            border: 1px solid #c7d2fe;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .row > div {
+            flex: 1;
+            min-width: 210px;
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .correction-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .correction-title {
+            font-weight: bold;
+            color: #1e3799;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .btn-print {
+            width: 100%;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        /* Screen ma A4 preview lukeko; print garda matra A4 dekhine */
+        .a4-sheet {
+            display: none;
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            padding: 15mm 17mm 13mm 17mm;
+            background: #fff;
+            color: #000;
+            font-family: 'Mangal', 'Kalimati', 'Noto Sans Devanagari', Arial, sans-serif;
+            font-size: 10.8pt;
+            line-height: 1.45;
+            overflow: hidden;
+        }
+
+        .hdr-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-top: 3mm;
+        }
+
+        .hdr-left {
+            font-weight: bold;
+            line-height: 1.45;
+            font-size: 11pt;
+            padding-top: 2mm;
+        }
+
+        .photo-box {
+            width: 31mm;
+            height: 38mm;
+            border: 1.2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 10.2pt;
+            line-height: 1.35;
+            flex-shrink: 0;
+            overflow: hidden;
+            margin-right: 2mm;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .subject-line {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11.8pt;
+            text-decoration: underline;
+            margin: 8mm 0 5mm 0;
+        }
+
+        .salutation {
+            font-weight: bold;
+            margin-bottom: 2mm;
+        }
+
+        .letter-para {
+            text-align: justify;
+            text-indent: 18mm;
+            line-height: 1.56;
+            font-size: 10.3pt;
+            margin-bottom: 4.5mm;
+        }
+
+        .dots {
+            letter-spacing: 0.4px;
+        }
+
+        .personal-block {
+            line-height: 1.62;
+            font-size: 10.3pt;
+            margin-bottom: 4.5mm;
+        }
+
+        .personal-row-2col {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .thumb-area {
+            margin-left: 18mm;
+            margin-top: 2.5mm;
+            margin-bottom: 3.5mm;
+        }
+
+        .thumb-title {
+            font-weight: bold;
+            text-align: left;
+            width: 58mm;
+            margin-bottom: 2mm;
+            font-size: 10.5pt;
+        }
+
+        .thumb-boxes {
+            display: flex;
+            gap: 5mm;
+        }
+
+        .thumb-box {
+            width: 26mm;
+            height: 26mm;
+            border: 1.2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9.8pt;
+        }
+
+        .thumb-error-lines {
+            width: 100%;
+            margin-top: 2.5mm;
+            margin-bottom: 4mm;
+            font-size: 10.2pt;
+            line-height: 1.65;
+        }
+
+        .bottom-split {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10mm;
+            margin-top: 3mm;
+        }
+
+        .docs-block {
+            flex: 1;
+            font-size: 10.1pt;
+            line-height: 1.5;
+        }
+
+        .docs-title {
+            font-weight: bold;
+            margin-bottom: 2mm;
+        }
+
+        .docs-list {
+            list-style: none;
+            margin: 0;
+            padding: 0 0 0 4mm;
+        }
+
+        .docs-list li {
+            margin-bottom: 1.5mm;
+        }
+
+        .right-panel {
+            width: 82mm;
+            flex-shrink: 0;
+            font-size: 10pt;
+            line-height: 1.48;
+        }
+
+        .case-note-box {
+            border: 1px solid #000;
+            padding: 2mm 3mm;
+            margin-bottom: 3.5mm;
+            font-weight: bold;
+        }
+
+        .sign-block {
+            margin-top: 2mm;
+            font-size: 10.2pt;
+            line-height: 1.55;
+        }
+
+        .sign-title {
+            font-weight: bold;
+            margin-bottom: 1mm;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .form-card {
+                display: none !important;
+            }
+            .a4-sheet {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 15mm 17mm 13mm 17mm !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+    <div class="top-bar">
+        <a href="address.html" class="addr-link">← ठेगाना परिवर्तन गर्नुहोस्</a>
+        <div class="addr-badge" id="addr_status">ठेगाना: रोहिणी गाउँपालिका, वडा नं. १, रुपन्देही, लुम्बिनी प्रदेश, नेपाल</div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_office_local">गाउँपालिका / नगरपालिका:</label>
+            <input type="text" id="in_office_local" value="रोहिणी गाउँपालिका">
+        </div>
+        <div>
+            <label for="in_office_ward">वडा नं.:</label>
+            <input type="text" id="in_office_ward" value="१">
+        </div>
+        <div>
+            <label for="in_office_district">जिल्ला, प्रदेश, नेपाल:</label>
+            <input type="text" id="in_office_district" value="रुपन्देही, लुम्बिनी प्रदेश, नेपाल">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_issued_office">नागरिकता जारी गर्ने कार्यालय:</label>
+            <select id="in_issued_office">
+                <option value="जिल्ला प्रशासन कार्यालय">जिल्ला प्रशासन कार्यालय</option>
+                <option value="ईलाका प्रशासन कार्यालय">ईलाका प्रशासन कार्यालय</option>
+            </select>
+        </div>
+        <div>
+            <label for="in_issued_district">जिल्ला:</label>
+            <input type="text" id="in_issued_district" value="रुपन्देही">
+        </div>
+        <div>
+            <label for="in_issued_date">मिति:</label>
+            <input type="text" id="in_issued_date" placeholder="२०--/--/--">
+        </div>
+        <div>
+            <label for="in_cit_no">नं. को नेपाली नागरिता:</label>
+            <input type="text" id="in_cit_no" placeholder="नं.">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_reason">अवस्था (हराएको / त्रुटि भएको):</label>
+            <select id="in_reason">
+                <option value="हराएको">हराएको</option>
+                <option value="त्रुटि भएको">त्रुटि भएको</option>
+                <option value="च्यातिएको">च्यातिएको</option>
+                <option value="झुत्रो भएको">झुत्रो भएको</option>
+                <option value="आगलागीमा परेको">आगलागीमा परेको</option>
+            </select>
+        </div>
+        <div>
+            <label for="in_photo">निवेदकको फोटो:</label>
+            <input type="file" id="in_photo" accept="image/*">
+        </div>
+    </div>
+
+    <!-- 'त्रुटि भएको' छान्दा मात्र देखिने input box हरू -->
+    <div class="correction-box hidden" id="error_fields_card">
+        <div class="correction-title">त्रुटि भएको विवरण र हुनुपर्ने विवरण</div>
+        <div class="row">
+            <div>
+                <label for="in_error_desc">त्रुटि भएको विवरण:</label>
+                <input type="text" id="in_error_desc" placeholder="त्रुटि भएको विवरण लेख्नुहोस्">
+            </div>
+            <div>
+                <label for="in_correct_desc">2. हुनुपर्ने विवरण:</label>
+                <input type="text" id="in_correct_desc" placeholder="हुनुपर्ने विवरण लेख्नुहोस्">
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_name">नाम, थर:</label>
+            <input type="text" id="in_name" placeholder="नाम, थर">
+        </div>
+        <div>
+            <label for="in_name_en">Name In Block Letter:</label>
+            <input type="text" id="in_name_en" placeholder="NAME IN BLOCK LETTER">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_dob">जन्म मिति:</label>
+            <input type="text" id="in_dob" placeholder="२०--/--/--">
+        </div>
+        <div>
+            <label for="in_father">बाबुको नाम:</label>
+            <input type="text" id="in_father" placeholder="बाबुको नाम">
+        </div>
+        <div>
+            <label for="in_mother">आमाको नाम:</label>
+            <input type="text" id="in_mother" placeholder="आमाको नाम">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_birthplace">नागरितामा उल्लेख जन्म स्थान:</label>
+            <input type="text" id="in_birthplace" placeholder="जन्म स्थान">
+        </div>
+        <div>
+            <label for="in_address">हालको स्थायी ठेगाना:</label>
+            <input type="text" id="in_address" value="रोहिणी गाउँपालिका, वडा नं. १, रुपन्देही, लुम्बिनी प्रदेश, नेपाल">
+        </div>
+        <div>
+            <label for="in_date">मिति:</label>
+            <input type="text" id="in_date" placeholder="२०८३/०९/१५">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_doc1">१। नागरिकताको प्रमाणपत्र प्रतिलिपि:</label>
+            <input type="text" id="in_doc1" value="१ प्रति">
+        </div>
+        <div>
+            <label for="in_doc2">२। जग्गाधनी प्रमाण पुर्जाको प्रतिलिपी:</label>
+            <input type="text" id="in_doc2" value="१ प्रति">
+        </div>
+        <div>
+            <label for="in_doc3">३। अन्य:</label>
+            <input type="text" id="in_doc3" placeholder="अन्य">
+        </div>
+    </div>
+
+    <button type="button" class="btn-print" onclick="triggerPrint()">🖨️ A4 प्रिन्ट गर्नुहोस्</button>
+</div>
+
+<!-- Image जस्तै Same-to-Same A4 ढाँचा (प्रिन्ट गर्दा मात्र देखिन्छ) -->
+<div class="a4-sheet" id="print-area">
+    <div class="hdr-row">
+        <div class="hdr-left">
+            श्रीमान् अध्यक्ष ज्यु,<br>
+            <span id="p_office_local">रोहिणी गाउँपालिका</span><br>
+            <span class="dots">...............</span><span id="p_office_ward">१</span> नं. वडा कार्यालय<br>
+            <span class="dots">.............................</span><span id="p_office_district">रुपन्देही, लुम्बिनी प्रदेश, नेपाल</span>
+        </div>
+        <div class="photo-box" id="p_photo_frame">निवेदकको<br>फोटो</div>
+    </div>
+
+    <div class="subject-line">विषय :- नेपाली नागरिता प्रतिलिपि सिफारिस पाउँ बारे ।</div>
+
+    <div class="salutation">महोदय,</div>
+
+    <div class="letter-para">
+        सविनय नम्र निवेदन यस प्रकार छ की मैले <strong id="p_issued_office_1">जिल्ला प्रशासन कार्यालय</strong>, <span id="p_issued_district">रुपन्देही</span> बाट मिति<span class="dots">............</span><span id="p_issued_date"></span>मा जारी <span class="dots">...............</span><span id="p_cit_no"></span>नं. को नेपाली नागरिता प्रमाण पत्र <strong id="p_reason">हराएको</strong> भएकोले <strong id="p_issued_office_2">जिल्ला प्रशासन कार्यालय</strong> बाट नागरिता प्रतिलिपी प्राप्त गर्नको लागि सिफारिस उपलब्ध गराइ दिनुहुन यो निवेदन पेश गरेको छु । व्यहोरा फरक छैन, ठिक साँचो हो । फरक परी झुट्टा ठहरे प्रचलित कानून बमोजिम भोग्न मन्जुर छु । श्रीमानको जो आदेश ।
+    </div>
+
+    <div class="personal-block">
+        <div>नाम, थर : <span id="p_name">............................................................................................</span></div>
+        <div>Name In Block Letter <span id="p_name_en">........................................................</span></div>
+        <div>जन्म मिति : <span id="p_dob">....................................................................................</span></div>
+        <div class="personal-row-2col">
+            <div>बाबुको नाम : <span id="p_father">..................................................</span></div>
+            <div>आमाको नाम : <span id="p_mother">........................................</span></div>
+        </div>
+        <div>नागरितामा उल्लेख जन्म स्थान : <span id="p_birthplace">........................................................</span></div>
+        <div>हालको स्थायी ठेगाना : <span id="p_address">रोहिणी गाउँपालिका, वडा नं. १, रुपन्देही, लुम्बिनी प्रदेश, नेपाल</span></div>
+    </div>
+
+    <div class="thumb-area">
+        <div class="thumb-title">औंठा छाप</div>
+        <div class="thumb-boxes">
+            <div class="thumb-box">दा</div>
+            <div class="thumb-box">बा</div>
+        </div>
+    </div>
+
+    <!-- औंठा छापको ठीक तल: 'त्रुटि भएको' छान्दा मात्र देखिने लाइनहरू -->
+    <div class="thumb-error-lines hidden" id="p_error_lines_wrap">
+        <div>त्रुटि भएको विवरण: <span id="p_error_desc">....................................</span></div>
+        <div>2. हुनुपर्ने विवरण: <span id="p_correct_desc">....................................</span></div>
+    </div>
+
+    <div class="bottom-split">
+        <div class="docs-block" id="p_docs_block">
+            <div class="docs-title">संलग्न कागजातहरु</div>
+            <ul class="docs-list">
+                <li id="p_doc1_li">१। नागरिकताको प्रमाणपत्र प्रतिलिपि-<span id="p_doc1">१ प्रति</span></li>
+                <li id="p_doc2_li">२। जग्गाधनी प्रमाण पुर्जाको प्रतिलिपी-<span id="p_doc2">१ प्रति</span></li>
+                <li id="p_doc3_li">३। अन्य<span id="p_doc3">..........................</span></li>
+            </ul>
+        </div>
+
+        <div class="right-panel">
+            <div class="case-note-box">
+                अवस्था : <span id="p_case_reason">हराएको</span>
+            </div>
+
+            <div class="sign-block">
+                <div class="sign-title">निवेदकको हस्ताक्षर:</div>
+                <div>नाम, थर : <span id="p_sig_name"></span></div>
+                <div>ठेगाना : <span id="p_sig_address"></span></div>
+                <div>मिति : <span id="p_sig_date"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toNepaliDigits(str) {
+        const map = {'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};
+        return String(str).replace(/[0-9]/g, d => map[d]);
+    }
+
+    function adToBs(gy, gm, gd) {
+        const bsMonthDays = {
+            2080: [31,32,31,32,31,30,30,30,29,29,30,30],
+            2081: [31,31,32,32,31,30,30,30,29,30,29,31],
+            2082: [31,31,32,31,31,30,30,30,29,30,30,30],
+            2083: [31,32,31,32,31,30,30,29,30,29,30,29],
+            2084: [31,31,32,32,31,30,30,30,29,30,30,30],
+            2085: [31,32,31,32,31,30,30,30,29,29,30,31],
+            2086: [31,31,32,32,31,30,30,30,29,30,29,31],
+            2087: [31,31,32,31,31,31,30,29,30,29,30,30],
+            2088: [31,31,32,32,31,30,30,29,30,29,30,30],
+            2089: [31,32,31,32,31,30,30,30,29,29,30,31],
+            2090: [31,31,32,32,31,30,30,30,29,30,29,31]
+        };
+
+        const refUtc = Date.UTC(2026, 11, 30);
+        const curUtc = Date.UTC(gy, gm - 1, gd);
+        let diffDays = Math.floor((curUtc - refUtc) / 86400000);
+
+        let year = 2083, month = 9, day = 15 + diffDays;
+        while (day > bsMonthDays[year][month - 1]) {
+            day -= bsMonthDays[year][month - 1];
+            month++;
+            if (month > 12) { month = 1; year++; if (!bsMonthDays[year]) return null; }
+        }
+        while (day < 1) {
+            month--;
+            if (month < 1) { month = 12; year--; if (!bsMonthDays[year]) return null; }
+            day += bsMonthDays[year][month - 1];
+        }
+        return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+    }
+
+    function setInitialDate() {
+        const el = document.getElementById('in_date');
+        if (!el) return;
+        const now = new Date();
+        const npt = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (345 * 60000));
+        const bs = adToBs(npt.getUTCFullYear(), npt.getUTCMonth() + 1, npt.getUTCDate());
+        el.value = bs ? toNepaliDigits(bs) : "२०८३/०९/१५";
+    }
+
+    function loadSavedAddress() {
+        try {
+            const saved = localStorage.getItem('savedAddress');
+            if (!saved) return;
+            const addr = JSON.parse(saved);
+            const palika = addr.palikaName || 'रोहिणी';
+            const type = addr.localType || 'गाउँपालिका';
+            const ward = addr.ward || '१';
+            const dist = (addr.district || 'रुपन्देही').replace(/\s*जिल्ला$/u, '');
+            const officeLocal = `${palika} ${type}`.trim();
+            const fullAddr = `${officeLocal}, वडा नं. ${ward}, ${dist}, लुम्बिनी प्रदेश, नेपाल`;
+
+            document.getElementById('in_office_local').value = officeLocal;
+            document.getElementById('in_office_ward').value = ward;
+            document.getElementById('in_office_district').value = `${dist}, लुम्बिनी प्रदेश, नेपाल`;
+            document.getElementById('in_issued_district').value = dist;
+            document.getElementById('in_address').value = fullAddr;
+            document.getElementById('addr_status').innerText = `ठेगाना: ${fullAddr}`;
+        } catch (e) {}
+    }
+
+    function syncSheet() {
+        const g = id => document.getElementById(id).value.trim();
+
+        document.getElementById('p_office_local').innerText = g('in_office_local') || 'रोहिणी गाउँपालिका';
+        document.getElementById('p_office_ward').innerText = g('in_office_ward') || '१';
+        document.getElementById('p_office_district').innerText = g('in_office_district') || 'रुपन्देही, लुम्बिनी प्रदेश, नेपाल';
+
+        const issuedOffice = document.getElementById('in_issued_office').value;
+        document.getElementById('p_issued_office_1').innerText = issuedOffice;
+        document.getElementById('p_issued_office_2').innerText = issuedOffice;
+        document.getElementById('p_issued_district').innerText = g('in_issued_district') || 'रुपन्देही';
+        document.getElementById('p_issued_date').innerText = g('in_issued_date');
+        document.getElementById('p_cit_no').innerText = g('in_cit_no');
+
+        const reason = document.getElementById('in_reason').value;
+        const isError = reason === 'त्रुटि भएको';
+        document.getElementById('error_fields_card').classList.toggle('hidden', !isError);
+        document.getElementById('p_error_lines_wrap').classList.toggle('hidden', !isError);
+
+        document.getElementById('p_reason').innerText = reason;
+        document.getElementById('p_case_reason').innerText = reason;
+        document.getElementById('p_error_desc').innerText = g('in_error_desc') || '....................................';
+        document.getElementById('p_correct_desc').innerText = g('in_correct_desc') || '....................................';
+
+        const name = g('in_name');
+        const addr = g('in_address') || 'रोहिणी गाउँपालिका, वडा नं. १, रुपन्देही, लुम्बिनी प्रदेश, नेपाल';
+        const date = g('in_date');
+
+        document.getElementById('p_name').innerText = name || '............................................................................................';
+        document.getElementById('p_name_en').innerText = g('in_name_en') || '........................................................';
+        document.getElementById('p_dob').innerText = g('in_dob') || '....................................................................................';
+        document.getElementById('p_father').innerText = g('in_father') || '..................................................';
+        document.getElementById('p_mother').innerText = g('in_mother') || '........................................';
+        document.getElementById('p_birthplace').innerText = g('in_birthplace') || '........................................................';
+        document.getElementById('p_address').innerText = addr;
+
+        const d1 = g('in_doc1');
+        const d2 = g('in_doc2');
+        const d3 = g('in_doc3');
+        const show1 = d1 && d1 !== '०' && d1 !== '0';
+        const show2 = d2 && d2 !== '०' && d2 !== '0';
+        const show3 = d3 && d3 !== '०' && d3 !== '0';
+
+        document.getElementById('p_doc1_li').classList.toggle('hidden', !show1);
+        document.getElementById('p_doc2_li').classList.toggle('hidden', !show2);
+        document.getElementById('p_doc3_li').classList.toggle('hidden', !show3);
+        if (show1) document.getElementById('p_doc1').innerText = d1;
+        if (show2) document.getElementById('p_doc2').innerText = d2;
+        if (show3) document.getElementById('p_doc3').innerText = ` - ${d3}`;
+        document.getElementById('p_docs_block').classList.toggle('hidden', !(show1 || show2 || show3));
+
+        document.getElementById('p_sig_name').innerText = name;
+        document.getElementById('p_sig_address').innerText = addr;
+        document.getElementById('p_sig_date').innerText = date;
+    }
+
+    document.getElementById('in_photo').addEventListener('change', function(e) {
+        const file = e.target.files && e.target.files[0];
+        const frame = document.getElementById('p_photo_frame');
+        if (!file) {
+            frame.innerHTML = 'निवेदकको<br>फोटो';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => { frame.innerHTML = `<img src="${ev.target.result}" alt="फोटो">`; };
+        reader.readAsDataURL(file);
+    });
+
+    function triggerPrint() {
+        syncSheet();
+        window.print();
+    }
+
+    document.querySelectorAll('.form-card input, .form-card select').forEach(el => {
+        if (el.id !== 'in_photo') {
+            el.addEventListener('input', syncSheet);
+            el.addEventListener('change', syncSheet);
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadSavedAddress();
+        setInitialDate();
+        syncSheet();
+    });
+</script>
+</body>
+</html>
 
