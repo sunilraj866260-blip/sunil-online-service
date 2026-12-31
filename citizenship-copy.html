@@ -360,7 +360,7 @@
             </select>
         </div>
         <div>
-            <label for="in_issued_district">जिल्ला:</label>
+            <label for="in_issued_district">जारी जिल्ला:</label>
             <input type="text" id="in_issued_district" value="रुपन्देही">
         </div>
         <div>
@@ -370,6 +370,20 @@
         <div>
             <label for="in_cit_no">नं. को नेपाली नागरिता:</label>
             <input type="text" id="in_cit_no" placeholder="नं.">
+        </div>
+    </div>
+
+    <div class="row">
+        <div>
+            <label for="in_copy_office">प्रतिलिपि लिने कार्यालय:</label>
+            <select id="in_copy_office">
+                <option value="जिल्ला प्रशासन कार्यालय">जिल्ला प्रशासन कार्यालय</option>
+                <option value="ईलाका प्रशासन कार्यालय">ईलाका प्रशासन कार्यालय</option>
+            </select>
+        </div>
+        <div>
+            <label for="in_copy_district">प्रतिलिपि लिने जिल्ला:</label>
+            <input type="text" id="in_copy_district" value="रुपन्देही" placeholder="कुन जिल्लाबाट लिने हो?">
         </div>
     </div>
 
@@ -450,20 +464,7 @@
         </div>
     </div>
 
-    <div class="row">
-        <div>
-            <label for="in_doc1">१। नागरिकताको प्रमाणपत्र प्रतिलिपि:</label>
-            <input type="text" id="in_doc1" value="१ प्रति">
-        </div>
-        <div>
-            <label for="in_doc2">२। जग्गाधनी प्रमाण पुर्जाको प्रतिलिपी:</label>
-            <input type="text" id="in_doc2" value="१ प्रति">
-        </div>
-        <div>
-            <label for="in_doc3">३। अन्य:</label>
-            <input type="text" id="in_doc3" placeholder="अन्य">
-        </div>
-    </div>
+    
 
     <button type="button" class="btn-print" onclick="triggerPrint()">🖨️ A4 प्रिन्ट गर्नुहोस्</button>
 </div>
@@ -488,7 +489,7 @@
     <div class="salutation">महोदय,</div>
 
     <div class="letter-para">
-        सविनय नम्र निवेदन यस प्रकार छ की मैले <strong id="p_issued_office_1">जिल्ला प्रशासन कार्यालय</strong>, <span id="p_issued_district">रुपन्देही</span> बाट मिति<span class="dots">............</span><span id="p_issued_date"></span>मा जारी <span class="dots">...............</span><span id="p_cit_no"></span>नं. को नेपाली नागरिता प्रमाण पत्र <strong id="p_reason">हराएको</strong> भएकोले <strong id="p_issued_office_2">जिल्ला प्रशासन कार्यालय</strong> बाट नागरिता प्रतिलिपी प्राप्त गर्नको लागि सिफारिस उपलब्ध गराइ दिनुहुन यो निवेदन पेश गरेको छु । व्यहोरा फरक छैन, ठिक साँचो हो । फरक परी झुट्टा ठहरे प्रचलित कानून बमोजिम भोग्न मन्जुर छु । श्रीमानको जो आदेश ।
+        सविनय नम्र निवेदन यस प्रकार छ की मैले <strong id="p_issued_office_1">जिल्ला प्रशासन कार्यालय</strong>, <span id="p_issued_district">रुपन्देही</span> बाट मिति<span class="dots">............</span><span id="p_issued_date"></span>मा जारी <span class="dots">...............</span><span id="p_cit_no"></span>नं. को नेपाली नागरिता प्रमाण पत्र <strong id="p_reason">हराएको</strong> भएकोले <strong id="p_issued_office_2">जिल्ला प्रशासन कार्यालय</strong>, <span id="p_copy_district">रुपन्देही</span> बाट नागरिता प्रतिलिपी प्राप्त गर्नको लागि सिफारिस उपलब्ध गराइ दिनुहुन यो निवेदन पेश गरेको छु । व्यहोरा फरक छैन, ठिक साँचो हो । फरक परी झुट्टा ठहरे प्रचलित कानून बमोजिम भोग्न मन्जुर छु । श्रीमानको जो आदेश ।
     </div>
 
     <div class="personal-block">
@@ -604,6 +605,7 @@
             document.getElementById('in_office_ward').value = ward;
             document.getElementById('in_office_district').value = districtLine;
             document.getElementById('in_issued_district').value = dist;
+            document.getElementById('in_copy_district').value = dist;
             document.getElementById('in_address').value = fullAddr;
             document.getElementById('addr_status').innerText = `ठेगाना: ${fullAddr}`;
         } catch (e) {}
@@ -624,9 +626,11 @@
         document.getElementById('p_top_date').innerText = date;
 
         const issuedOffice = document.getElementById('in_issued_office').value;
+        const copyOffice = document.getElementById('in_copy_office').value;
         document.getElementById('p_issued_office_1').innerText = issuedOffice;
-        document.getElementById('p_issued_office_2').innerText = issuedOffice;
         document.getElementById('p_issued_district').innerText = g('in_issued_district') || 'रुपन्देही';
+        document.getElementById('p_issued_office_2').innerText = copyOffice;
+        document.getElementById('p_copy_district').innerText = g('in_copy_district') || 'रुपन्देही';
         document.getElementById('p_issued_date').innerText = g('in_issued_date');
         document.getElementById('p_cit_no').innerText = g('in_cit_no');
 
