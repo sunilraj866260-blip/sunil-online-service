@@ -474,8 +474,8 @@
         <div class="hdr-left">
             श्रीमान् अध्यक्ष ज्यु,<br>
             <span id="p_office_local">रोहिणी गाउँपालिका</span><br>
-            <span class="dots">...............</span><span id="p_office_ward">१</span> नं. वडा कार्यालय<br>
-            <span class="dots">.............................</span><span id="p_office_district">रुपन्देही, लुम्बिनी प्रदेश, नेपाल</span>
+            <span id="p_office_ward">१</span> नं. वडा कार्यालय<br>
+            <span id="p_office_district">रुपन्देही, लुम्बिनी प्रदेश, नेपाल</span>
         </div>
         <div class="hdr-right">
             <div class="date-top">मिति : <span id="p_top_date">२०८३/०९/१५</span></div>
@@ -597,11 +597,12 @@
             const ward = addr.ward || '१';
             const dist = (addr.district || 'रुपन्देही').replace(/\s*जिल्ला$/u, '');
             const officeLocal = `${palika} ${type}`.trim();
-            const fullAddr = `${officeLocal}, वडा नं. ${ward}, ${dist}, लुम्बिनी प्रदेश, नेपाल`;
+            const districtLine = `${dist}, लुम्बिनी प्रदेश, नेपाल`;
+            const fullAddr = `${officeLocal}, वडा नं. ${ward}, ${districtLine}`;
 
             document.getElementById('in_office_local').value = officeLocal;
             document.getElementById('in_office_ward').value = ward;
-            document.getElementById('in_office_district').value = `${dist}, लुम्बिनी प्रदेश, नेपाल`;
+            document.getElementById('in_office_district').value = districtLine;
             document.getElementById('in_issued_district').value = dist;
             document.getElementById('in_address').value = fullAddr;
             document.getElementById('addr_status').innerText = `ठेगाना: ${fullAddr}`;
@@ -611,9 +612,13 @@
     function syncSheet() {
         const g = id => document.getElementById(id).value.trim();
 
-        document.getElementById('p_office_local').innerText = g('in_office_local') || 'रोहिणी गाउँपालिका';
-        document.getElementById('p_office_ward').innerText = g('in_office_ward') || '१';
-        document.getElementById('p_office_district').innerText = g('in_office_district') || 'रुपन्देही, लुम्बिनी प्रदेश, नेपाल';
+        const officeLocal = g('in_office_local') || 'रोहिणी गाउँपालिका';
+        const officeWard = g('in_office_ward') || '१';
+        const officeDistrict = g('in_office_district') || 'रुपन्देही, लुम्बिनी प्रदेश, नेपाल';
+
+        document.getElementById('p_office_local').innerText = officeLocal;
+        document.getElementById('p_office_ward').innerText = officeWard;
+        document.getElementById('p_office_district').innerText = officeDistrict;
 
         const date = g('in_date') || '२०८३/०९/१५';
         document.getElementById('p_top_date').innerText = date;
@@ -636,7 +641,7 @@
 
         const name = g('in_name');
         const phone = g('in_phone');
-        const addr = g('in_address') || 'रोहिणी गाउँपालिका, वडा नं. १, रुपन्देही, लुम्बिनी प्रदेश, नेपाल';
+        const addr = g('in_address') || `${officeLocal}, वडा नं. ${officeWard}, ${officeDistrict}`;
 
         document.getElementById('p_name').innerText = name || '............................................................................................';
         document.getElementById('p_name_en').innerText = g('in_name_en') || '........................................................';
